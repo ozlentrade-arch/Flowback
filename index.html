@@ -3,858 +3,1077 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FLOWBACK — NQ Chart Engine v0.1</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/8.1.5/pixi.min.js"></script>
+
+<title>FLOWBACK v0.7</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&family=Bebas+Neue&display=swap');
+:root{
+  --bg:#131722;--bg2:#1e222d;--bg3:#2a2e39;--bg4:#363a45;
+  --bdr:#2a2e39;--bdr2:#363a45;
+  --bull:#26a69a;--bear:#ef5350;
+  --y:#f9a825;--b:#1976d2;--c:#00bcd4;--p:#9c27b0;--o:#ff8800;
+  --t:#9598a1;--dim:#434651;--w:#d1d4dc;--ww:#e8e9ed;
+  --g:#26a69a;
+}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#030405;font-family:'JetBrains Mono',monospace}
-#app{width:100vw;height:100vh;display:flex;flex-direction:column}
-/* TOOLBAR */
-#toolbar{height:44px;background:#07090f;border-bottom:1px solid #111520;display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;z-index:10}
-.logo{font-size:16px;font-weight:800;color:#eef2ff;letter-spacing:2px;margin-right:8px}
-.logo span{color:#00e676}
-.tf-btn{padding:4px 10px;background:#0c0e16;border:1px solid #1a2030;color:#3a4255;font-size:10px;font-weight:700;cursor:pointer;border-radius:2px;letter-spacing:.5px;transition:all .15s}
-.tf-btn:hover,.tf-btn.active{color:#eef2ff;border-color:#2a3045}
-.tf-btn.active{color:#00e676;border-color:#00e676;background:rgba(0,230,118,.08)}
-.sep{width:1px;height:24px;background:#111520;margin:0 4px}
-.price-disp{font-size:18px;font-weight:800;margin-left:auto;transition:color .15s;min-width:90px;text-align:right}
-.price-disp.up{color:#00e676}
-.price-disp.dn{color:#ff1744}
-.price-disp.flat{color:#eef2ff}
-.chg-disp{font-size:10px;margin-left:6px;min-width:70px}
-.tag{font-size:8px;padding:2px 7px;border-radius:2px;font-weight:800;letter-spacing:.5px}
-.tag-synth{background:rgba(255,214,0,.12);color:#ffd600}
-#status{font-size:9px;color:#2e3545;margin-left:8px;letter-spacing:.5px}
-/* MAIN AREA */
-#main{flex:1;display:grid;grid-template-columns:1fr 200px;overflow:hidden;min-height:0}
-#chart-wrap{position:relative;overflow:hidden;background:#030405}
-canvas{display:block}
-/* SIDE PANEL */
-#side{background:#07090f;border-left:1px solid #111520;display:flex;flex-direction:column;overflow:hidden}
-.sp-hdr{padding:6px 10px;background:#0c0e16;border-bottom:1px solid #111520;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:#2e3545;flex-shrink:0}
-/* OHLCV info */
-#ohlcv{padding:10px;flex-shrink:0;border-bottom:1px solid #111520}
-.ohlcv-row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px}
-.ohlcv-lbl{color:#2e3545}
-.ohlcv-val{color:#eef2ff;font-weight:700}
-.ohlcv-val.up{color:#00e676}
-.ohlcv-val.dn{color:#ff1744}
-/* Stats */
-#stats-box{padding:10px;flex-shrink:0;border-bottom:1px solid #111520}
-.stat-row{display:flex;justify-content:space-between;font-size:9px;margin-bottom:5px}
-.stat-lbl{color:#2e3545;letter-spacing:.5px;text-transform:uppercase}
-.stat-val{color:#9aa3b5;font-weight:600}
-/* Tape mini */
-#tape-mini{flex:1;overflow:hidden;display:flex;flex-direction:column}
-.tm-row{display:grid;grid-template-columns:50px 30px 1fr;padding:2px 10px;border-bottom:1px solid rgba(17,21,32,.5);font-size:10px}
-.tm-buy{color:#00e676;font-weight:700}
-.tm-sell{color:#ff1744;font-weight:700}
-.tm-note{font-size:8px;color:#2e3545;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tm-big{font-size:11px;font-weight:800}
-.tm-key{background:rgba(255,214,0,.05);border-left:2px solid rgba(255,214,0,.5)}
-/* FOOTER */
-#footer{height:32px;background:#07090f;border-top:1px solid #111520;display:flex;align-items:center;padding:0 12px;gap:16px;flex-shrink:0}
-.ft{font-size:9px;color:#2e3545;letter-spacing:.5px}
-.ft span{color:#9aa3b5}
-/* CROSSHAIR */
-#crosshair-x{position:absolute;top:0;bottom:0;width:1px;background:rgba(58,66,85,.6);pointer-events:none;display:none}
-#crosshair-y{position:absolute;left:0;right:0;height:1px;background:rgba(58,66,85,.6);pointer-events:none;display:none}
-#crosshair-price{position:absolute;right:0;background:#1a2030;color:#9aa3b5;font-size:9px;font-weight:700;padding:2px 5px;pointer-events:none;display:none;white-space:nowrap;border-left:1px solid #2a3045}
-#crosshair-time{position:absolute;bottom:0;background:#1a2030;color:#9aa3b5;font-size:9px;font-weight:700;padding:2px 5px;pointer-events:none;display:none;white-space:nowrap;border-top:1px solid #2a3045;transform:translateX(-50%)}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* ── ROW 1: MENUBAR ── */
+#r1{height:34px;background:var(–bg2);border-bottom:1px solid var(–bdr);display:flex;align-items:center;padding:0 8px;gap:4px;flex-shrink:0;position:relative;z-index:100;overflow:hidden}
+.logo{font-family:‘Bebas Neue’,sans-serif;font-size:16px;letter-spacing:3px;color:var(–ww);margin-right:6px;flex-shrink:0}
+.logo span{color:var(–bull)}
+.r1-sep{width:1px;height:18px;background:var(–bdr2);margin:0 3px;flex-shrink:0}
+.sym-btn{font-size:13px;font-weight:700;color:var(–ww);padding:2px 6px;cursor:pointer;border-radius:3px;transition:background .15s;flex-shrink:0}
+.sym-btn:hover{background:var(–bg3)}
+/* TF buttons */
+.tf-grp{display:flex;gap:0;flex-shrink:0}
+.tf{padding:2px 6px;background:transparent;border:none;color:var(–dim);font-size:10px;font-weight:600;cursor:pointer;border-radius:3px;transition:all .12s;font-family:‘JetBrains Mono’,monospace}
+.tf:hover{color:var(–w);background:var(–bg3)}
+.tf.on{color:var(–ww);background:var(–bg3)}
+/* price right side */
+.r1-price{font-family:‘Bebas Neue’,sans-serif;font-size:20px;letter-spacing:1px;min-width:80px;text-align:right;transition:color .15s;margin-left:auto;flex-shrink:0}
+.r1-price.up{color:var(–bull)}.r1-price.dn{color:var(–bear)}.r1-price.flat{color:var(–ww)}
+.r1-chg{font-size:9px;min-width:80px;text-align:right;flex-shrink:0}
+
+/* ── ROW 2: TOOLS ── */
+#r2{height:30px;background:var(–bg2);border-bottom:1px solid var(–bdr);display:flex;align-items:center;padding:0 8px;gap:3px;flex-shrink:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#r2::-webkit-scrollbar{display:none}
+.r2-sep{width:1px;height:16px;background:var(–bdr2);margin:0 2px;flex-shrink:0}
+/* overlay/panel toggles */
+.ov{padding:2px 7px;background:transparent;border:1px solid transparent;color:var(–dim);font-size:9px;font-weight:600;cursor:pointer;border-radius:3px;transition:all .12s;font-family:‘JetBrains Mono’,monospace;display:flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0}
+.ov:hover{color:var(–w);background:var(–bg3)}
+.ov.on{color:var(–ww);border-color:var(–bdr2);background:var(–bg3)}
+.ov .d{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+/* draw tools */
+.dt{width:24px;height:22px;background:transparent;border:1px solid transparent;color:var(–dim);cursor:pointer;border-radius:3px;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0;font-family:‘JetBrains Mono’,monospace}
+.dt:hover{color:var(–w);background:var(–bg3)}
+.dt.on{color:var(–ww);background:var(–bg3);border-color:var(–b)}
+/* replay */
+.rp-go{padding:2px 8px;background:transparent;border:1px solid rgba(38,166,154,.35);color:var(–bull);font-size:9px;font-weight:700;cursor:pointer;border-radius:3px;transition:all .12s;font-family:‘JetBrains Mono’,monospace;flex-shrink:0}
+.rp-go:hover{background:rgba(38,166,154,.12)}
+#rp-controls{display:none;align-items:center;gap:3px}
+#rp-controls.show{display:flex}
+.rc{width:22px;height:22px;background:var(–bg3);border:1px solid var(–bdr2);color:var(–t);cursor:pointer;border-radius:3px;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .12s;flex-shrink:0}
+.rc:hover{color:var(–ww);background:var(–bg4)}
+.rc.active{background:rgba(38,166,154,.2);border-color:var(–bull);color:var(–bull)}
+.spd{padding:2px 5px;background:var(–bg3);border:1px solid var(–bdr2);color:var(–dim);font-family:‘JetBrains Mono’,monospace;font-size:9px;font-weight:700;cursor:pointer;border-radius:3px;flex-shrink:0;transition:all .12s}
+.spd.on{color:var(–bull);border-color:var(–bull)}
+.rp-t{font-size:9px;color:var(–dim);min-width:36px;flex-shrink:0}
+#rp-badge{display:none;padding:1px 6px;background:rgba(38,166,154,.15);border:1px solid var(–bull);border-radius:2px;font-size:8px;font-weight:700;color:var(–bull);letter-spacing:1px;flex-shrink:0}
+#rp-badge.show{display:block}
+/* fp popup btn */
+.fpset-btn{padding:2px 6px;background:transparent;border:1px solid var(–bdr);color:var(–dim);font-size:9px;cursor:pointer;border-radius:3px;font-family:‘JetBrains Mono’,monospace;flex-shrink:0;transition:all .12s}
+.fpset-btn:hover{color:var(–w);border-color:var(–bdr2)}
+
+/* ── LEFT TOOLBAR ── */
+#ltb{width:40px;background:var(–bg2);border-right:1px solid var(–bdr);display:flex;flex-direction:column;align-items:center;padding:4px 0;gap:1px;flex-shrink:0;position:relative;z-index:50}
+.lb{width:30px;height:28px;background:transparent;border:none;color:var(–dim);cursor:pointer;border-radius:3px;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .12s;position:relative}
+.lb:hover{color:var(–w);background:var(–bg3)}
+.lb.on{color:var(–ww);background:var(–bg3)}
+.lb-tip{position:absolute;left:36px;top:50%;transform:translateY(-50%);background:var(–bg3);color:var(–w);font-size:9px;padding:3px 7px;border-radius:3px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:999;border:1px solid var(–bdr2)}
+.lb:hover .lb-tip{opacity:1}
+.lb-sep{width:20px;height:1px;background:var(–bdr);margin:2px 0;flex-shrink:0}
+
+/* ── MAIN ── */
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#main-row{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* ── CHART AREA ── */
+#ca{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative;background:var(–bg)}
+#legend{height:20px;background:var(–bg);padding:0 8px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid rgba(42,46,57,.4);font-size:9px}
+.leg{display:flex;align-items:center;gap:3px}
+#chartCanvas{display:block}
+
+/* crosshair */
+#cx{position:absolute;top:0;bottom:0;width:1px;background:rgba(120,130,150,.35);pointer-events:none;display:none}
+#cy{position:absolute;left:0;right:0;height:1px;background:rgba(120,130,150,.35);pointer-events:none;display:none}
+#cpx{position:absolute;right:0;background:var(–b);color:#fff;font-size:8px;font-weight:700;padding:2px 4px;pointer-events:none;display:none;border-radius:2px 0 0 2px;white-space:nowrap}
+#ctx2{position:absolute;bottom:0;background:var(–b);color:#fff;font-size:8px;font-weight:700;padding:2px 4px;pointer-events:none;display:none;transform:translateX(-50%);border-radius:2px 2px 0 0;white-space:nowrap}
+#rp-cursor{position:absolute;top:20px;bottom:0;width:1px;background:rgba(38,166,154,.55);pointer-events:none;display:none}
+#rp-cursor::after{content:’’;position:absolute;top:0;left:-3px;width:7px;height:7px;background:var(–bull);border-radius:50%}
+
+/* ── RIGHT PANELS ── */
+#rp{display:flex;flex-direction:row;overflow:hidden;flex-shrink:0}
+.rpanel{background:var(–bg2);border-left:1px solid var(–bdr);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;transition:width .15s}
+.rpanel.hidden{width:0!important;border:none;overflow:hidden}
+.phdr{padding:3px 7px;background:var(–bg2);border-bottom:1px solid var(–bdr);font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase;flex-shrink:0;display:flex;align-items:center;gap:4px;color:var(–dim)}
+.phdr .d{width:5px;height:5px;border-radius:50%}
+
+/* DOM */
+#p-dom{width:188px}
+#domGrid{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.dr{display:grid;grid-template-columns:60px 62px 60px;flex:1;min-height:0;border-bottom:1px solid rgba(42,46,57,.45);cursor:pointer;position:relative;transition:background .06s;user-select:none}
+.dr.cur{background:rgba(25,118,210,.07);border-top:1px solid rgba(25,118,210,.18);border-bottom:1px solid rgba(25,118,210,.18);z-index:2}
+.dr.klb{border-left:2px solid rgba(38,166,154,.4)}.dr.kla{border-left:2px solid rgba(239,83,80,.4)}
+.dr.pg{animation:pga 2s ease-in-out infinite}.dr.pr{animation:pra 2s ease-in-out infinite}
+@keyframes pga{0%,100%{background:rgba(38,166,154,.03)}50%{background:rgba(38,166,154,.13)}}
+@keyframes pra{0%,100%{background:rgba(239,83,80,.03)}50%{background:rgba(239,83,80,.13)}}
+.dc{display:flex;align-items:center;padding:0 4px;font-size:10px;overflow:hidden;position:relative}
+.dc.bid{justify-content:flex-end;color:var(–bull);font-weight:700}
+.dc.prc{justify-content:center;color:var(–dim);font-size:9px}
+.dc.prc.cp{color:#1976d2;font-weight:800;font-size:9.5px}
+.dc.ask{color:var(–bear);font-weight:700}
+.dbar{position:absolute;top:0;bottom:0;opacity:.07}
+.dbar.bb{right:0;background:var(–bull)}.dbar.ab{left:0;background:var(–bear)}
+.dsz{position:relative;z-index:1}.dsz.wall{font-size:11.5px;font-weight:800}
+.dbadge{position:absolute;left:1px;top:50%;transform:translateY(-50%);font-size:6px;padding:1px 2px;border-radius:1px;font-weight:800;z-index:5}
+.blink{animation:blk .65s step-end infinite}
+@keyframes blk{50%{opacity:.14}}
+
+/* TAPE */
+#p-tape{width:145px}
+#tapeBody{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tp{display:grid;grid-template-columns:36px 16px 1fr;padding:2px 5px;border-bottom:1px solid rgba(42,46,57,.35);font-size:9.5px;transition:opacity .5s}
+.tp.buy{color:var(–bull)}.tp.sell{color:var(–bear)}
+.tp.big{font-weight:800;font-size:11px;padding:3px 5px}
+.tp.key{background:rgba(249,168,37,.05);border-left:2px solid rgba(249,168,37,.45)}
+.tp.old{opacity:.11}
+.tp.fn{animation:sIn .12s ease-out}
+@keyframes sIn{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.tpn{font-size:7px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* TPO */
+#p-tpo{width:205px}
+#tpoCanvas{display:block;flex:1;min-height:0}
+
+/* ── STATUS BAR ── */
+#sb{height:20px;background:var(–bg2);border-top:1px solid var(–bdr);display:flex;align-items:center;padding:0 8px;gap:12px;flex-shrink:0}
+.sbl{font-size:7.5px;color:var(–dim);white-space:nowrap}
+.sbl span{color:var(–t)}
+
+/* ── FP POPUP ── */
+#fpp{position:fixed;top:68px;right:8px;background:var(–bg2);border:1px solid var(–bdr2);border-radius:4px;padding:12px 14px;z-index:500;display:none;min-width:205px;box-shadow:0 8px 32px rgba(0,0,0,.75)}
+#fpp.show{display:block}
+#fpp .fplbl{font-size:8px;color:var(–dim);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+#fpp input[type=range]{width:100%;accent-color:var(–b);margin-bottom:8px;cursor:pointer}
+#fpp select{width:100%;background:var(–bg3);border:1px solid var(–bdr);color:var(–t);font-family:‘JetBrains Mono’,monospace;font-size:9px;padding:3px 5px;border-radius:3px;margin-bottom:8px;cursor:pointer}
+.fpv{float:right;color:var(–w);font-weight:700}
+.fptitle{font-size:7.5px;letter-spacing:2px;text-transform:uppercase;color:var(–dim);margin-bottom:10px;border-bottom:1px solid var(–bdr);padding-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.fpcbrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.fpcbrow label{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:8.5px;color:var(–t)}
+
+/* ── TRADE FOOTER ── */
+#trade-bar{height:46px;background:var(–bg2);border-top:1px solid var(–bdr);display:flex;align-items:center;padding:0 10px;gap:8px;flex-shrink:0;position:relative;z-index:50}
+.pos-badge{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap;flex-shrink:0}
+.pos-badge.long{background:rgba(38,166,154,.18);color:var(–bull);border:1px solid rgba(38,166,154,.3)}
+.pos-badge.short{background:rgba(239,83,80,.18);color:var(–bear);border:1px solid rgba(239,83,80,.3)}
+.pos-badge.flat{background:var(–bg3);color:var(–dim);border:1px solid var(–bdr2)}
+.tr-sep{width:1px;height:28px;background:var(–bdr2);flex-shrink:0}
+.tstat{display:flex;flex-direction:column;gap:1px;flex-shrink:0}
+.tstat-lbl{font-size:7px;letter-spacing:1px;color:var(–dim);text-transform:uppercase}
+.tstat-val{font-size:11px;font-weight:700;color:var(–w);white-space:nowrap}
+.tstat-val.pos{color:var(–bull)}.tstat-val.neg{color:var(–bear)}
+.tr-btn{padding:4px 12px;border:none;cursor:pointer;border-radius:3px;font-family:‘JetBrains Mono’,monospace;font-size:10px;font-weight:800;letter-spacing:.5px;transition:all .15s;flex-shrink:0;white-space:nowrap}
+.tr-btn.buy{background:rgba(38,166,154,.85);color:#fff}
+.tr-btn.buy:hover{background:var(–bull)}
+.tr-btn.sell{background:rgba(239,83,80,.85);color:#fff}
+.tr-btn.sell:hover{background:var(–bear)}
+.tr-btn.be{background:rgba(25,118,210,.2);color:#90caf9;border:1px solid rgba(25,118,210,.3)}
+.tr-btn.be:hover{background:rgba(25,118,210,.35)}
+.tr-btn.close{background:rgba(249,168,37,.18);color:var(–y);border:1px solid rgba(249,168,37,.3)}
+.tr-btn.close:hover{background:rgba(249,168,37,.3)}
+.tr-btn.dis{opacity:.3;cursor:not-allowed}
+.qty-ctrl{display:flex;align-items:center;gap:3px}
+.qty-ctrl button{width:20px;height:20px;background:var(–bg3);border:1px solid var(–bdr2);color:var(–t);cursor:pointer;font-size:12px;border-radius:2px;display:flex;align-items:center;justify-content:center}
+.qty-ctrl button:hover{color:var(–ww)}
+#qty-val{font-size:11px;font-weight:700;color:var(–ww);min-width:18px;text-align:center}
+/* DOM row click hints */
+.dr:hover .dc.bid{opacity:.85}.dr:hover .dc.ask{opacity:.85}
+/* SL/TP lines on DOM */
+.dr.sl-row .dc.prc{color:var(–bear)!important;font-weight:800!important}
+.dr.tp-row .dc.prc{color:var(–bull)!important;font-weight:800!important}
+.dr.entry-row .dc.prc{color:#90caf9!important;font-weight:800!important}
+/* Trade result toast */
+#trade-toast{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(–bg3);border:1px solid var(–bdr2);border-radius:4px;padding:12px 24px;font-size:12px;font-weight:700;text-align:center;z-index:1000;display:none;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.6);min-width:240px}
+#trade-toast.show{display:block;animation:toastIn .3s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.sl-row{background:rgba(239,83,80,.1)!important;border-left:3px solid #ef5350!important}
+.tp-row{background:rgba(38,166,154,.1)!important;border-left:3px solid #26a69a!important}
+.entry-row{background:rgba(100,160,255,.1)!important;border-left:3px solid #90caf9!important}
 </style>
+
 </head>
 <body>
 <div id="app">
-  <div id="toolbar">
-    <div class="logo">FLOW<span>BACK</span></div>
-    <div class="tag tag-synth">SYNTHETIC DATA</div>
-    <div class="sep"></div>
-    <button class="tf-btn" onclick="setTF(1)">1m</button>
-    <button class="tf-btn active" onclick="setTF(5)">5m</button>
-    <button class="tf-btn" onclick="setTF(15)">15m</button>
-    <button class="tf-btn" onclick="setTF(30)">30m</button>
-    <div class="sep"></div>
-    <button class="tf-btn" onclick="toggleDelta()">Δ Delta</button>
-    <button class="tf-btn" onclick="toggleVP()">VP</button>
-    <div class="sep"></div>
-    <span id="status">NQ · SYNTH</span>
-    <div class="price-disp flat" id="priceDisp">—</div>
-    <div class="chg-disp" id="chgDisp" style="color:#2e3545">— —</div>
-  </div>
 
-  <div id="main">
-    <div id="chart-wrap">
-      <canvas id="chartCanvas"></canvas>
-      <div id="crosshair-x"></div>
-      <div id="crosshair-y"></div>
-      <div id="crosshair-price"></div>
-      <div id="crosshair-time"></div>
+<!-- ROW 1 -->
+
+<div id="r1">
+  <div class="logo">FLOW<span>BACK</span></div>
+  <div class="r1-sep"></div>
+  <div class="sym-btn">NQM25</div>
+  <div class="r1-sep"></div>
+  <div class="tf-grp">
+    <button class="tf" onclick="setTF(1,this)">1m</button>
+    <button class="tf on" onclick="setTF(5,this)">5m</button>
+    <button class="tf" onclick="setTF(15,this)">15m</button>
+    <button class="tf" onclick="setTF(30,this)">30m</button>
+    <button class="tf" onclick="setTF(60,this)">1h</button>
+  </div>
+  <div class="r1-price flat" id="priceDisp">—</div>
+  <div class="r1-chg" id="chgDisp" style="color:var(--dim)">—</div>
+</div>
+
+<!-- ROW 2 -->
+
+<div id="r2">
+  <!-- panels -->
+  <button class="ov on"  onclick="tog('dom',this)"><span class="d" style="background:var(--c)"></span>DOM</button>
+  <button class="ov"     onclick="tog('tpo',this)"><span class="d" style="background:var(--y)"></span>TPO</button>
+  <button class="ov"     onclick="tog('tape',this)"><span class="d" style="background:var(--p)"></span>TAPE</button>
+  <div class="r2-sep"></div>
+  <!-- overlays -->
+  <button class="ov"  onclick="tog('delta',this)" id="btn-delta"><span class="d" style="background:var(--bull)"></span>Δ</button>
+  <button class="ov on" onclick="tog('vp',this)" id="btn-vp"><span class="d" style="background:var(--o)"></span>VP</button>
+  <button class="ov"  onclick="tog('fp',this)"  id="btn-fp"><span class="d" style="background:#e91e63"></span>FP</button>
+  <div class="r2-sep"></div>
+  <!-- drawing tools -->
+  <button class="dt on" id="dt-none"  onclick="setDraw('none',this)"  title="Move">⊹</button>
+  <button class="dt"    id="dt-hline" onclick="setDraw('hline',this)" title="H-Line">─</button>
+  <button class="dt"    id="dt-trend" onclick="setDraw('trend',this)" title="Trend">╱</button>
+  <button class="dt"    id="dt-ray"   onclick="setDraw('ray',this)"   title="Ray">→</button>
+  <button class="dt"    id="dt-rect"  onclick="setDraw('rect',this)"  title="Box">▭</button>
+  <button class="dt"    id="dt-text"  onclick="setDraw('text',this)"  title="Text">T</button>
+  <button class="dt"    onclick="deleteLastDrawing()" style="color:var(--bear)" title="Del last">✕</button>
+  <button class="dt"    onclick="clearAllDrawings()"  style="color:var(--dim)"  title="Clear all">⊘</button>
+  <div class="r2-sep"></div>
+  <!-- replay -->
+  <button class="rp-go" onclick="startReplay()" id="btn-replay">⏵ REPLAY</button>
+  <span id="rp-badge">REPLAY</span>
+  <div id="rp-controls">
+    <button class="rc" onclick="replayStep(-10)" title="-10">⏮</button>
+    <button class="rc" onclick="replayStep(-1)"  title="-1">◀</button>
+    <button class="rc" id="rc-play" onclick="togglePlay()">▶</button>
+    <button class="rc" onclick="replayStep(1)"   title="+1">▶</button>
+    <button class="rc" onclick="replayStep(10)"  title="+10">⏭</button>
+    <button class="rc" onclick="stopReplay()" style="color:var(--bear)">✕</button>
+    <div class="r2-sep"></div>
+    <button class="spd on" onclick="setSpd(1,this)">1×</button>
+    <button class="spd"    onclick="setSpd(2,this)">2×</button>
+    <button class="spd"    onclick="setSpd(5,this)">5×</button>
+    <button class="spd"    onclick="setSpd(10,this)">10×</button>
+    <span class="rp-t" id="rp-t">—</span>
+  </div>
+  <div class="r2-sep"></div>
+  <button class="fpset-btn" onclick="toggleFPP()" id="fpset-btn">FP ⚙</button>
+</div>
+
+<!-- WORKSPACE -->
+
+<div id="main-row">
+  <div id="ca">
+    <div id="legend">
+      <span style="color:var(--dim);font-weight:600">NQM25 · <span id="leg-tf">5m</span></span>
+      <span class="leg"><span style="color:var(--dim)">O</span><span id="leg-o" style="color:var(--t)">—</span></span>
+      <span class="leg"><span style="color:var(--dim)">H</span><span id="leg-h" style="color:var(--bull)">—</span></span>
+      <span class="leg"><span style="color:var(--dim)">L</span><span id="leg-l" style="color:var(--bear)">—</span></span>
+      <span class="leg"><span style="color:var(--dim)">C</span><span id="leg-c">—</span></span>
+      <span class="leg"><span style="color:var(--dim)">V</span><span id="leg-v" style="color:var(--dim)">—</span></span>
+      <span class="leg"><span style="color:var(--dim)">Δ</span><span id="leg-d">—</span></span>
     </div>
-    <div id="side">
-      <div class="sp-hdr">OHLCV</div>
-      <div id="ohlcv">
-        <div class="ohlcv-row"><span class="ohlcv-lbl">OPEN</span><span class="ohlcv-val" id="oO">—</span></div>
-        <div class="ohlcv-row"><span class="ohlcv-lbl">HIGH</span><span class="ohlcv-val up" id="oH">—</span></div>
-        <div class="ohlcv-row"><span class="ohlcv-lbl">LOW</span><span class="ohlcv-val dn" id="oL">—</span></div>
-        <div class="ohlcv-row"><span class="ohlcv-lbl">CLOSE</span><span class="ohlcv-val" id="oC">—</span></div>
-        <div class="ohlcv-row"><span class="ohlcv-lbl">VOLUME</span><span class="ohlcv-val" id="oV">—</span></div>
-        <div class="ohlcv-row"><span class="ohlcv-lbl">DELTA</span><span class="ohlcv-val" id="oD">—</span></div>
-      </div>
-      <div class="sp-hdr">SESSION</div>
-      <div id="stats-box">
-        <div class="stat-row"><span class="stat-lbl">HIGH</span><span class="stat-val" id="sH">—</span></div>
-        <div class="stat-row"><span class="stat-lbl">LOW</span><span class="stat-val" id="sL">—</span></div>
-        <div class="stat-row"><span class="stat-lbl">RANGE</span><span class="stat-val" id="sR">—</span></div>
-        <div class="stat-row"><span class="stat-lbl">VOL</span><span class="stat-val" id="sV">—</span></div>
-        <div class="stat-row"><span class="stat-lbl">CUM Δ</span><span class="stat-val" id="sD">—</span></div>
-        <div class="stat-row"><span class="stat-lbl">VWAP</span><span class="stat-val" id="sVW">—</span></div>
-      </div>
-      <div class="sp-hdr">TAPE (LAST 20)</div>
-      <div id="tape-mini"></div>
+    <canvas id="chartCanvas"></canvas>
+    <div id="rp-cursor"></div>
+    <div id="cx"></div><div id="cy"></div><div id="cpx"></div><div id="ctx2"></div>
+  </div>
+  <div id="rp">
+    <div class="rpanel" id="p-dom">
+      <div class="phdr"><span class="d" style="background:var(--c)"></span><span style="color:var(--c)">DOM</span><span style="margin-left:auto;font-size:7px">NQM25</span></div>
+      <div id="domGrid"></div>
+    </div>
+    <div class="rpanel hidden" id="p-tpo">
+      <div class="phdr"><span class="d" style="background:var(--y)"></span><span style="color:var(--y)">TPO</span><span style="margin-left:auto;font-size:7px">30m</span></div>
+      <canvas id="tpoCanvas"></canvas>
+    </div>
+    <div class="rpanel hidden" id="p-tape">
+      <div class="phdr"><span class="d" style="background:var(--p)"></span><span style="color:var(--p)">TAPE</span><span style="margin-left:auto;font-size:7px">≥200</span></div>
+      <div id="tapeBody"></div>
     </div>
   </div>
+</div>
 
-  <div id="footer">
-    <div class="ft">SCROLL: Pan &nbsp;|&nbsp; WHEEL: Zoom &nbsp;|&nbsp; HOVER: Crosshair</div>
-    <div class="ft" id="ftBars">Bars: <span id="barCount">—</span></div>
-    <div class="ft" id="ftZoom">Zoom: <span id="zoomLevel">100%</span></div>
-    <div class="ft" style="margin-left:auto">v0.1 · PixiJS Chart Engine</div>
+<div id="sb">
+  <div class="sbl">SCROLL<span> zoom</span></div>
+  <div class="sbl">DRAG<span> pan</span></div>
+  <div class="sbl">BARS:<span id="sb-bars">—</span></div>
+  <div class="sbl">ZOOM:<span id="sb-zoom">100%</span></div>
+  <div class="sbl" style="max-width:400px;overflow:hidden;text-overflow:ellipsis"><span id="sb-hover">—</span></div>
+  <div class="sbl" style="margin-left:auto">FLOWBACK v0.7</div>
+</div>
+
+<!-- TRADE BAR -->
+
+<div id="trade-bar">
+  <span class="pos-badge flat" id="pos-badge">FLAT</span>
+  <div class="tr-sep"></div>
+
+  <!-- Qty -->
+
+  <div class="tstat"><div class="tstat-lbl">QTY</div>
+    <div class="qty-ctrl">
+      <button onclick="adjQty(-1)">−</button>
+      <span id="qty-val">1</span>
+      <button onclick="adjQty(1)">+</button>
+    </div>
+  </div>
+  <div class="tr-sep"></div>
+
+  <!-- Market order buttons -->
+
+<button class="tr-btn buy" onclick="enterMkt('long')"  id="btn-long">🟢 LONG MKT</button>
+<button class="tr-btn sell" onclick="enterMkt('short')" id="btn-short">🔴 SHORT MKT</button>
+
+  <div class="tr-sep"></div>
+
+  <!-- Position stats -->
+
+  <div class="tstat"><div class="tstat-lbl">ENTRY</div><div class="tstat-val" id="td-entry">—</div></div>
+  <div class="tstat">
+    <div class="tstat-lbl">STOP LOSS</div>
+    <div class="qty-ctrl">
+      <button onclick="adjSL(-1)">−</button>
+      <span class="tstat-val neg" id="td-sl" style="min-width:58px;text-align:center">—</span>
+      <button onclick="adjSL(1)">+</button>
+    </div>
+  </div>
+  <div class="tstat">
+    <div class="tstat-lbl">TAKE PROFIT</div>
+    <div class="qty-ctrl">
+      <button onclick="adjTP(-1)">−</button>
+      <span class="tstat-val pos" id="td-tp" style="min-width:58px;text-align:center">—</span>
+      <button onclick="adjTP(1)">+</button>
+    </div>
+  </div>
+  <div class="tr-sep"></div>
+  <div class="tstat"><div class="tstat-lbl">P&L (TICKS)</div><div class="tstat-val" id="td-ticks">—</div></div>
+  <div class="tstat"><div class="tstat-lbl">P&L ($)</div><div class="tstat-val" id="td-pnl">—</div></div>
+  <div class="tr-sep"></div>
+
+<button class="tr-btn be dis" onclick="moveBreakeven()"  id="btn-be">⚡ B/E</button>
+<button class="tr-btn close dis" onclick="closePosition()" id="btn-close">✕ CLOSE</button>
+
+  <div style="margin-left:auto;font-size:8px;color:var(--dim)">DOM click: entry · SL · TP</div>
+  <div class="tstat" style="text-align:right"><div class="tstat-lbl">SESSION P&L</div><div class="tstat-val" id="td-session">$0</div></div>
+</div>
+<div id="trade-toast"></div>
+
+<!-- TRADE BAR -->
+
+<div id="trade-bar" style="height:46px;background:#1e222d;border-top:1px solid #2a2e39;display:flex;align-items:center;padding:0 10px;gap:8px;flex-shrink:0;overflow:hidden">
+  <span id="pos-badge" style="padding:2px 8px;border-radius:3px;font-size:9px;font-weight:800;letter-spacing:1px;background:#2a2e39;color:#434651;border:1px solid #363a45;flex-shrink:0">FLAT</span>
+  <div style="width:1px;height:28px;background:#2a2e39;flex-shrink:0"></div>
+  <!-- qty -->
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0">
+    <span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">QTY</span>
+    <div style="display:flex;align-items:center;gap:3px">
+      <button onclick="adjQty(-1)" style="width:18px;height:18px;background:#2a2e39;border:1px solid #363a45;color:#9598a1;cursor:pointer;border-radius:2px;font-size:12px">−</button>
+      <span id="qty-val" style="font-size:11px;font-weight:700;color:#e8e9ed;min-width:16px;text-align:center">1</span>
+      <button onclick="adjQty(1)"  style="width:18px;height:18px;background:#2a2e39;border:1px solid #363a45;color:#9598a1;cursor:pointer;border-radius:2px;font-size:12px">+</button>
+    </div>
+  </div>
+  <div style="width:1px;height:28px;background:#2a2e39;flex-shrink:0"></div>
+  <button onclick="enterMkt('long')"  id="btn-long"  style="padding:5px 12px;background:rgba(38,166,154,.85);color:#fff;border:none;cursor:pointer;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;flex-shrink:0;transition:background .15s" onmouseover="this.style.background='#26a69a'" onmouseout="this.style.background='rgba(38,166,154,.85)'">🟢 LONG</button>
+  <button onclick="enterMkt('short')" id="btn-short" style="padding:5px 12px;background:rgba(239,83,80,.85);color:#fff;border:none;cursor:pointer;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;flex-shrink:0;transition:background .15s" onmouseover="this.style.background='#ef5350'" onmouseout="this.style.background='rgba(239,83,80,.85)'">🔴 SHORT</button>
+  <div style="width:1px;height:28px;background:#2a2e39;flex-shrink:0"></div>
+  <!-- stats -->
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0"><span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">ENTRY</span><span id="td-entry" style="font-size:11px;font-weight:700;color:#d1d4dc">—</span></div>
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0">
+    <span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">STOP</span>
+    <div style="display:flex;align-items:center;gap:2px">
+      <button onclick="adjSL(-1)" style="width:16px;height:16px;background:#2a2e39;border:1px solid #363a45;color:#9598a1;cursor:pointer;border-radius:2px;font-size:10px">−</button>
+      <span id="td-sl" style="font-size:11px;font-weight:700;color:#ef5350;min-width:56px;text-align:center">—</span>
+      <button onclick="adjSL(1)"  style="width:16px;height:16px;background:#2a2e39;border:1px solid #363a45;color:#9598a1;cursor:pointer;border-radius:2px;font-size:10px">+</button>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0">
+    <span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">TARGET</span>
+    <div style="display:flex;align-items:center;gap:2px">
+      <button onclick="adjTP(-1)" style="width:16px;height:16px;background:#2a2e39;border:1px solid #363a45;color:#9598a1;cursor:pointer;border-radius:2px;font-size:10px">−</button>
+      <span id="td-tp" style="font-size:11px;font-weight:700;color:#26a69a;min-width:56px;text-align:center">—</span>
+      <button onclick="adjTP(1)"  style="width:16px;height:16px;background:#2a2e39;border:1px solid #363a45;color:#9598a1;cursor:pointer;border-radius:2px;font-size:10px">+</button>
+    </div>
+  </div>
+  <div style="width:1px;height:28px;background:#2a2e39;flex-shrink:0"></div>
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0"><span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">TICKS</span><span id="td-ticks" style="font-size:12px;font-weight:800;color:#9598a1">—</span></div>
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0"><span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">P&L ($)</span><span id="td-pnl" style="font-size:12px;font-weight:800;color:#9598a1">—</span></div>
+  <div style="width:1px;height:28px;background:#2a2e39;flex-shrink:0"></div>
+  <button onclick="moveBreakeven()" id="btn-be"    style="padding:5px 10px;background:rgba(25,118,210,.18);color:#90caf9;border:1px solid rgba(25,118,210,.3);cursor:pointer;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;flex-shrink:0;opacity:.35">⚡ B/E</button>
+  <button onclick="closePosition()" id="btn-close" style="padding:5px 10px;background:rgba(249,168,37,.15);color:#f9a825;border:1px solid rgba(249,168,37,.3);cursor:pointer;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;flex-shrink:0;opacity:.35">✕ CLOSE</button>
+  <div style="width:1px;height:28px;background:#2a2e39;flex-shrink:0"></div>
+  <div style="display:flex;flex-direction:column;gap:1px;flex-shrink:0;margin-left:auto"><span style="font-size:7px;letter-spacing:1px;color:#434651;text-transform:uppercase">SESSION</span><span id="td-session" style="font-size:12px;font-weight:800;color:#9598a1">$0</span></div>
+  <div style="font-size:7.5px;color:#2a2e39;text-align:right;line-height:1.5;margin-left:8px">DOM click<br>→ entry/SL/TP</div>
+</div>
+<div id="trade-toast" style="position:fixed;bottom:56px;left:50%;transform:translateX(-50%);background:#2a2e39;border:1px solid #363a45;border-radius:4px;padding:10px 22px;font-size:11px;font-weight:700;text-align:center;z-index:1000;display:none;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.7);min-width:220px"></div>
+
+</div><!-- /app -->
+
+<!-- FP POPUP -->
+
+<div id="fpp">
+  <div class="fptitle"><span>FOOTPRINT SETTINGS</span><span style="cursor:pointer;color:var(--dim)" onclick="toggleFPP()">✕</span></div>
+  <label class="fplbl">Imbalance Ratio <span class="fpv" id="fp-rv">3.0×</span></label>
+  <input type="range" min="1.5" max="6" step="0.5" value="3" oninput="FP.ratio=+this.value;document.getElementById('fp-rv').textContent=this.value+'×';drawChart()">
+  <label class="fplbl">Min Cell Volume <span class="fpv" id="fp-mv">0</span></label>
+  <input type="range" min="0" max="500" step="50" value="0" oninput="FP.minVol=+this.value;document.getElementById('fp-mv').textContent=this.value;drawChart()">
+  <label class="fplbl">Display</label>
+  <select onchange="FP.mode=this.value;drawChart()">
+    <option value="bidask">Bid × Ask</option>
+    <option value="delta">Delta per Level</option>
+    <option value="vol">Total Volume</option>
+  </select>
+  <label class="fplbl">Color</label>
+  <select onchange="FP.scheme=this.value;drawChart()">
+    <option value="standard">Standard (G/R)</option>
+    <option value="heatmap">Heatmap</option>
+    <option value="delta">Delta Color</option>
+  </select>
+  <div class="fpcbrow">
+    <label><input type="checkbox" checked onchange="FP.poc=this.checked;drawChart()"> POC</label>
+    <label><input type="checkbox" checked onchange="FP.imb=this.checked;drawChart()"> Imbalance</label>
+    <label><input type="checkbox" onchange="FP.diag=this.checked;drawChart()"> Diagonal</label>
   </div>
 </div>
 
 <script>
 'use strict';
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
+const TICK=0.25, BASE=21420;
+const PAW=62, TAH=20, DVH=0.15, VLH=0.09;
+const DPR=Math.min(window.devicePixelRatio||1,2);
 
-// ═══════════════════════════════════════════════════════════
-// SYNTHETIC NQ DATA GENERATOR
-// ═══════════════════════════════════════════════════════════
-const TICK = 0.25;
-const BASE_PRICE = 21420;
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const ST={tf:5,data:null,cw:6,offset:0,showDelta:false,showVP:true,showFP:false,showDOM:true,showTPO:false,showTape:false,hoverBar:-1,walls:{}};
+const FP={ratio:3,minVol:0,mode:'bidask',scheme:'standard',poc:true,imb:true,diag:false};
+// Drawing — fully window-managed
+const DW={tool:'none',drawings:[],active:null,ci:0};
+// Replay
+const RP={on:false,playing:false,bar:0,speed:1,raf:null,last:0};
+// Trade
+const TR={pos:null,qty:1,sessionPnl:0,trades:[]};
+// Trade
+const TR={
+  pos:null,        // null | {dir:'long'/'short', entry, sl, tp, qty, entryBar}
+  qty:1,
+  sessionPnl:0,    // cumulative session $ P&L
+  trades:[],       // completed trades
+};
+const NQ_TICK_VAL=5;  // $5 per tick, $20 per point
 
-function snap(p){ return Math.round(p / TICK) * TICK; }
+// ─── DATA GEN ────────────────────────────────────────────────────────────────
+const snap=p=>Math.round(p/TICK)*TICK;
+const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
 
-function generateNQSession(tfMin){
-  const candles = [];
-  const tapes = [];
-  let price = BASE_PRICE + (Math.random() - 0.5) * 80;
-  let cumDelta = 0;
-  let cumVol = 0;
-  let cumPV = 0; // for VWAP
+function genSession(tf){
+  const cc=[],ta=[];
+  let p=BASE+(Math.random()-.5)*100,cumD=0,cumV=0,cumPV=0;
+  const tot=Math.floor(390/tf);
+  const rg=[{s:0,e:.12,b:(Math.random()>.5?1:-1)*1.3,v:4.2},{s:.12,e:.3,b:0,v:1.7},{s:.3,e:.52,b:(Math.random()>.5?1:-1)*.9,v:3.1},{s:.52,e:.68,b:0,v:2},{s:.68,e:.84,b:(Math.random()>.5?1:-1)*.7,v:2.6},{s:.84,e:1,b:0,v:1.5}];
+  const evs=[];for(let i=0;i<3+ri(0,3);i++)evs.push({bi:ri(Math.floor(tot*.15),Math.floor(tot*.85)),tp:['absorption','exhaustion','stop_hunt','spike'][ri(0,3)],dr:Math.random()>.5?1:-1});
+  for(let i=0;i<tot;i++){
+    const pg=i/tot,r=rg.find(x=>pg>=x.s&&pg<x.e)||rg[5],e=evs.find(x=>x.bi===i);
+    const vf=r.v*(0.75+Math.random()*.5)*tf;
+    let drift=r.b*vf*.12*TICK,range=vf*TICK*(2+Math.random()*2.5);
+    if(e){if(e.tp==='absorption'){range*=.22;drift=0;}else if(e.tp==='exhaustion'){drift*=.07;}else if(e.tp==='stop_hunt'){drift=e.dr*vf*TICK*.65;range*=3.8;}else{range*=7;drift=e.dr*vf*TICK*2.2;}}
+    const open=snap(p),close=snap(open+drift+(Math.random()-.5)*range);
+    const high=snap(Math.max(open,close)+Math.random()*range*.38),low=snap(Math.min(open,close)-Math.random()*range*.38);
+    const vol=ri(600,3500)*tf;
+    const delta=e?.tp==='absorption'?(close>=open?-1:1)*ri(Math.floor(vol*.72),Math.floor(vol*.92)):Math.floor((Math.random()-.45)*vol*.58);
+    cumD+=delta;cumV+=vol;cumPV+=((open+high+low+close)/4)*vol;
+    // footprint
+    const fp={};const fps=Math.max(1,Math.round((high-low)/TICK));
+    for(let s=0;s<=fps;s++){const fk=snap(low+s*TICK).toFixed(2);const fv=Math.floor(vol/(fps+1))*(1+(Math.random()-.5)*.6);const ar=e?.tp==='absorption'?(close>=open?.88:.12):(.28+Math.random()*.44);const fa=Math.max(0,Math.round(fv*ar)),fb=Math.max(0,Math.round(fv*(1-ar)));fp[fk]={b:fb,a:fa,d:fa-fb};}
+    let fpPOC=low,fpPV=0;Object.keys(fp).forEach(k=>{const tv=fp[k].b+fp[k].a;if(tv>fpPV){fpPV=tv;fpPOC=parseFloat(k);}});
+    cc.push({i,open,high,low,close,vol,delta,cumD,cumV,vwap:snap(cumPV/cumV),isBull:close>=open,isEv:!!e,evTp:e?.tp,tmin:570+i*tf,fp,fpPOC});
+    for(let j=0;j<ri(3,8);j++){const side=Math.random()>.5?'buy':'sell';const sz=e?.tp==='absorption'?ri(400,2200):ri(80,650);ta.push({bi:i,side,sz,key:sz>1100||e?.tp==='stop_hunt',note:sz>2000?'🔥':sz>1000?'big':e?.tp==='stop_hunt'?'⚡':''});}
+    p=close;
+  }
+  return{candles:cc,tapes:ta};
+}
 
-  // Session: 9:30 AM to 4:00 PM = 390 minutes
-  const totalBars = Math.floor(390 / tfMin);
+// ─── WALLS ────────────────────────────────────────────────────────────────────
+function genWalls(cp){
+  const w={};
+  for(let i=-18;i<=18;i++){if(!i)continue;const pk=snap(cp+i*TICK).toFixed(2);w[pk]=i<0?{b:ri(60,200),a:0}:{b:0,a:ri(60,200)};}
+  for(let k=0;k<ri(2,4);k++){const off=ri(2,10)*(Math.random()>.5?1:-1);const pk=snap(cp+off*TICK).toFixed(2);w[pk]=off<0?{b:ri(1200,3800),a:0}:{b:0,a:ri(1200,3800)};}
+  return w;
+}
+function tickWalls(){
+  checkSLTP();
+  const nw={};
+  Object.keys(ST.walls).forEach(k=>{const e=ST.walls[k];nw[k]=e.b>0?{b:Math.max(20,e.b+ri(-28,28)),a:0}:{b:0,a:Math.max(20,e.a+ri(-28,28))};});
+  if(Math.random()<.12){const off=ri(2,10)*(Math.random()>.5?1:-1);const pk=snap(lastClose()+off*TICK).toFixed(2);nw[pk]=off<0?{b:ri(800,2800),a:0}:{b:0,a:ri(800,2800)};}
+  ST.walls=nw;
+}
+function lastClose(){return RP.on?ST.data.candles[Math.min(RP.bar,ST.data.candles.length-1)]?.close||BASE:ST.data?.candles[ST.data.candles.length-1]?.close||BASE;}
 
-  // Simulate different market regimes
-  const regimes = [
-    {start:0,    end:0.15, type:'opening_drive', bias: Math.random()>.5 ? 1 : -1},
-    {start:0.15, end:0.35, type:'consolidation', bias: 0},
-    {start:0.35, end:0.55, type:'trend',         bias: Math.random()>.5 ? 0.7 : -0.7},
-    {start:0.55, end:0.70, type:'reversal',      bias: 0},
-    {start:0.70, end:0.85, type:'trend2',        bias: Math.random()>.5 ? 0.5 : -0.5},
-    {start:0.85, end:1.0,  type:'eod',           bias: 0},
-  ];
+// ─── CANVAS ──────────────────────────────────────────────────────────────────
+const ca=document.getElementById('ca');
+const canvas=document.getElementById('chartCanvas');
+const ctx=canvas.getContext('2d');
+let W=0,H=0;// CSS pixels
 
-  // Generate special events (absorption, exhaustion, stop hunt)
-  const events = [];
-  const eventCount = 3 + Math.floor(Math.random() * 4);
-  for(let i = 0; i < eventCount; i++){
-    events.push({
-      barIdx: Math.floor(totalBars * (0.2 + Math.random() * 0.6)),
-      type: ['absorption','exhaustion','stop_hunt','spike'][Math.floor(Math.random()*4)],
-      dir: Math.random() > 0.5 ? 1 : -1
-    });
+function resizeChart(){
+  W=ca.offsetWidth;H=ca.offsetHeight-20;// -20 legend
+  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  drawChart();
+}
+
+// ─── COLORS ──────────────────────────────────────────────────────────────────
+const C={
+  bg:'#131722',grid:'rgba(42,46,57,.75)',
+  bull:'rgba(38,166,154,.82)',bear:'rgba(239,83,80,.82)',
+  bullW:'rgba(38,166,154,.6)',bearW:'rgba(239,83,80,.6)',
+  bullD:'rgba(38,166,154,.11)',bearD:'rgba(239,83,80,.11)',
+  vwap:'#00bcd4',poc:'#f9a825',va:'rgba(25,118,210,.05)',
+  textDim:'#434651',text:'#9598a1',
+  evAbs:'rgba(0,188,212,.07)',evStop:'rgba(156,39,176,.07)',evSpike:'rgba(255,136,0,.07)',evExh:'rgba(249,168,37,.05)',
+  fpBid:'rgba(38,166,154,.18)',fpAsk:'rgba(239,83,80,.18)',fpTxt:'rgba(180,185,200,.8)',
+  DRAW:['#1976d2','#26a69a','#ef5350','#f9a825','#9c27b0','#ff8800','#00bcd4','#e91e63']
+};
+
+// ─── CHART HELPERS ────────────────────────────────────────────────────────────
+function getCC(){return RP.on?ST.data.candles.slice(0,RP.bar+1):ST.data.candles;}
+function getVis(){
+  const cc=getCC(),cw=ST.cw,cW=W-PAW;
+  const vis=Math.ceil(cW/cw)+2,ri2=cc.length-1-Math.floor(ST.offset);
+  return cc.slice(Math.max(0,ri2-vis+1),ri2+1);
+}
+function priceRange(vis){
+  let pMin=Infinity,pMax=-Infinity;
+  vis.forEach(c=>{pMin=Math.min(pMin,c.low);pMax=Math.max(pMax,c.high);});
+  const pad=(pMax-pMin)*.1||5;
+  return{pLow:pMin-pad,pHigh:pMax+pad,pSpan:pMax-pMin+pad*2};
+}
+function makePY(pLow,pSpan,cH){return p=>Math.round(cH-((p-pLow)/pSpan)*cH);}
+function makeBX(ri2,cw){return idx=>Math.round((W-PAW)-(ri2-idx)*cw-cw*.5);}
+
+// ─── COORDINATE CONVERSIONS (for drawing tools) ──────────────────────────────
+function chartH(){
+  const dH=ST.showDelta?Math.floor(H*DVH):0,vH=Math.floor(H*VLH);
+  return H-TAH-dH-vH;
+}
+function yToPrice(y){
+  const vis=getVis();if(!vis.length)return 0;
+  const {pLow,pHigh,pSpan}=priceRange(vis);
+  return pHigh-(y/chartH())*pSpan;
+}
+function xToBarIdx(x){
+  const cc=getCC();
+  const ri2=cc.length-1-Math.floor(ST.offset);
+  return ri2-Math.floor(((W-PAW)-x)/ST.cw);
+}
+function barIdxToX(idx){
+  const cc=getCC();
+  const ri2=cc.length-1-Math.floor(ST.offset);
+  return Math.round((W-PAW)-(ri2-idx)*ST.cw-ST.cw*.5);
+}
+function priceToY(p){
+  const vis=getVis();if(!vis.length)return 0;
+  const {pLow,pSpan}=priceRange(vis);
+  return Math.round(chartH()-((p-pLow)/pSpan)*chartH());
+}
+
+// ─── DRAW CHART ───────────────────────────────────────────────────────────────
+function drawChart(){
+  if(!ST.data)return;
+  const cc=getCC();
+  const cW=W-PAW;
+  const dH=ST.showDelta?Math.floor(H*DVH):0;
+  const vH=Math.floor(H*VLH);
+  const cH=H-TAH-dH-vH;
+  const vis=getVis();if(!vis.length)return;
+  const {pLow,pHigh,pSpan}=priceRange(vis);
+  const py=makePY(pLow,pSpan,cH);
+  const ri2=cc.length-1-Math.floor(ST.offset);
+  const li=Math.max(0,ri2-Math.ceil(cW/ST.cw)-2);
+  const bx=makeBX(ri2,ST.cw);
+  const cw=ST.cw;
+
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.setLineDash([]);
+  for(let i=0;i<=6;i++){const y=Math.round(cH*i/6)+.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cW,y);ctx.stroke();ctx.fillStyle=C.textDim;ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText((pHigh-(pSpan*i/6)).toFixed(2),W-3,y-2);}
+  const tStep=Math.max(1,Math.floor(60/ST.tf));
+  vis.forEach((c,vi)=>{if(c.i%tStep===0){const x=bx(li+vi)+.5;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cH);ctx.stroke();}});
+
+  // VWAP
+  ctx.strokeStyle=C.vwap;ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.beginPath();let vs=false;
+  vis.forEach((c,vi)=>{const x=bx(li+vi),y=py(c.vwap);vs?ctx.lineTo(x,y):(ctx.moveTo(x,y),vs=true);});ctx.stroke();
+
+  // Volume Profile
+  if(ST.showVP){
+    const vm={};vis.forEach(c=>{const st2=Math.max(1,Math.round((c.high-c.low)/TICK));for(let s=0;s<=st2;s++){const pk=snap(c.low+s*TICK).toFixed(2);vm[pk]=(vm[pk]||0)+Math.floor(c.vol/st2);}});
+    const vv=Object.values(vm),mvp=Math.max(...vv,1);let pocP=parseFloat(Object.keys(vm)[0]),pocV=0;Object.keys(vm).forEach(k=>{if(vm[k]>pocV){pocV=vm[k];pocP=parseFloat(k);}});
+    const tot2=vv.reduce((a,b)=>a+b,0),sp2=Object.keys(vm).map(Number).sort((a,b)=>a-b);
+    let vaL=pocP,vaH=pocP,vaV2=pocV,li3=sp2.indexOf(pocP),hi3=li3;
+    while(vaV2<tot2*.7&&(li3>0||hi3<sp2.length-1)){const al=li3>0?(vm[sp2[li3-1].toFixed(2)]||0):0,ah=hi3<sp2.length-1?(vm[sp2[hi3+1].toFixed(2)]||0):0;if(al>=ah&&li3>0){li3--;vaL=sp2[li3];vaV2+=al;}else if(hi3<sp2.length-1){hi3++;vaH=sp2[hi3];vaV2+=ah;}else break;}
+    ctx.fillStyle=C.va;ctx.fillRect(0,py(vaH),cW,py(vaL)-py(vaH));
+    const vpW=46;Object.keys(vm).forEach(k=>{const p=parseFloat(k),v=vm[k],isPOC=Math.abs(p-pocP)<TICK/2,isVA=p>=vaL&&p<=vaH;ctx.fillStyle=isPOC?'rgba(249,168,37,.8)':isVA?'rgba(25,118,210,.2)':'rgba(80,90,110,.14)';ctx.fillRect(cW-vpW-PAW+2,py(p)-1,Math.round(v/mvp*vpW),3);});
+    const pocY=py(pocP);ctx.strokeStyle=C.poc;ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,pocY);ctx.lineTo(cW-vpW-PAW,pocY);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=C.poc;ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText('POC',4,pocY-2);
+    ctx.strokeStyle='rgba(25,118,210,.35)';ctx.lineWidth=1;ctx.setLineDash([3,3]);[vaH,vaL].forEach(v=>{ctx.beginPath();ctx.moveTo(0,py(v));ctx.lineTo(cW-vpW-PAW,py(v));ctx.stroke();});ctx.setLineDash([]);
+    ctx.fillStyle='rgba(25,118,210,.6)';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText('VAH',4,py(vaH)-2);ctx.fillText('VAL',4,py(vaL)-2);
   }
 
-  for(let i = 0; i < totalBars; i++){
-    const progress = i / totalBars;
-    const regime = regimes.find(r => progress >= r.start && progress < r.end) || regimes[regimes.length-1];
-    const event = events.find(e => e.barIdx === i);
+  // Event backgrounds
+  const evCol={absorption:C.evAbs,stop_hunt:C.evStop,spike:C.evSpike,exhaustion:C.evExh};
+  vis.forEach((c,vi)=>{if(!c.isEv)return;ctx.fillStyle=evCol[c.evTp]||'transparent';ctx.fillRect(bx(li+vi)-cw/2,0,cw,cH);});
 
-    // Volatility by regime
-    const volMap = {opening_drive: 4.5, consolidation: 1.8, trend: 3.2, reversal: 2.5, trend2: 2.8, eod: 1.5};
-    const baseVol = volMap[regime.type] || 2;
-    const vol = baseVol * (0.7 + Math.random() * 0.6) * tfMin;
-
-    let open = snap(price);
-    let drift = regime.bias * vol * 0.15 * TICK;
-    let range = vol * TICK * (2 + Math.random() * 3);
-
-    // Special event override
-    if(event){
-      if(event.type === 'absorption'){
-        range = vol * TICK * 0.3; // very tight range
-        drift = 0;
-      } else if(event.type === 'exhaustion'){
-        drift *= 0.1;
-      } else if(event.type === 'stop_hunt'){
-        drift = event.dir * vol * TICK * 0.5;
-        range = vol * TICK * 4;
-      } else if(event.type === 'spike'){
-        range = vol * TICK * 8;
-        drift = event.dir * vol * TICK * 1.5;
-      }
-    }
-
-    // OHLC
-    const close = snap(open + drift + (Math.random() - 0.5) * range);
-    const wickUp = Math.random() * range * 0.4;
-    const wickDn = Math.random() * range * 0.4;
-    const high = snap(Math.max(open, close) + wickUp);
-    const low  = snap(Math.min(open, close) - wickDn);
-
-    // Volume
-    const barVol = Math.floor(800 + Math.random() * 3500) * tfMin;
-    const isBull = close >= open;
-
-    // Delta — agresif taraf
-    let delta;
-    if(event?.type === 'absorption'){
-      delta = isBull ? -Math.floor(barVol * 0.85) : Math.floor(barVol * 0.85);
-    } else {
-      delta = Math.floor((Math.random() - 0.45) * barVol * 0.6);
-    }
-    delta = Math.max(-barVol, Math.min(barVol, delta));
-
-    cumDelta += delta;
-    cumVol += barVol;
-    cumPV += ((open + high + low + close) / 4) * barVol;
-
-    const vwap = snap(cumPV / cumVol);
-
-    candles.push({
-      i, open, high, low, close,
-      vol: barVol, delta,
-      cumDelta, cumVol, vwap,
-      isEvent: !!event,
-      eventType: event?.type,
-      isBull,
-      // time label
-      timeMin: 570 + i * tfMin, // 9:30 = 570 min from midnight
-    });
-
-    // Generate tape prints for this bar
-    const printCount = Math.floor(3 + Math.random() * 8);
-    for(let p = 0; p < printCount; p++){
-      const side = Math.random() > 0.5 ? 'buy' : 'sell';
-      const size = event?.type === 'absorption'
-        ? Math.floor(500 + Math.random() * 2000)
-        : Math.floor(100 + Math.random() * 600);
-      const isKey = size > 1200 || event?.type === 'stop_hunt';
-      tapes.push({
-        barIdx: i,
-        side,
-        size,
-        isKey,
-        note: size > 2000 ? '🔥 block' : size > 1000 ? 'large' : event?.type === 'stop_hunt' ? '⚡ hunt' : '',
+  // Footprint
+  if(ST.showFP&&cw>=12){
+    vis.forEach((c,vi)=>{
+      if(!c.fp)return;
+      const x=bx(li+vi),levels=Object.keys(c.fp).map(Number).sort((a,b)=>a-b);if(!levels.length)return;
+      const rowH=Math.max(2,Math.abs(py(levels[0]+TICK)-py(levels[0]))),halfW=Math.max(4,Math.floor(cw/2)-1);
+      const maxTV=Math.max(...levels.map(p=>{const e=c.fp[p.toFixed(2)];return e?(e.b+e.a):0;}),1);
+      levels.forEach((p,li4)=>{
+        const ent=c.fp[p.toFixed(2)];if(!ent||(ent.b+ent.a)<FP.minVol)return;
+        const tv=ent.b+ent.a,y=py(p+TICK/2),cH2=Math.max(2,rowH-1);
+        const isPOC=FP.poc&&Math.abs(p-c.fpPOC)<TICK/2;
+        const iA=FP.imb&&ent.b>0&&ent.a>=ent.b*FP.ratio,iB=FP.imb&&ent.a>0&&ent.b>=ent.a*FP.ratio;
+        if(FP.mode==='bidask'){
+          const bW=Math.round((ent.b/maxTV)*halfW*1.8),aW=Math.round((ent.a/maxTV)*halfW*1.8);
+          if(FP.scheme==='standard'){if(bW>0){ctx.fillStyle=iB?'rgba(38,166,154,.65)':C.fpBid;ctx.fillRect(x-halfW,y-cH2/2+1,Math.min(bW,halfW),cH2-2);}if(aW>0){ctx.fillStyle=iA?'rgba(239,83,80,.65)':C.fpAsk;ctx.fillRect(x,y-cH2/2+1,Math.min(aW,halfW),cH2-2);}}
+          else if(FP.scheme==='heatmap'){const it=tv/maxTV;ctx.fillStyle=`rgba(${Math.round(it*200)},${Math.round(it*120)},${Math.round(it*40)},${.1+it*.5})`;ctx.fillRect(x-halfW,y-cH2/2+1,halfW*2,cH2-2);}
+          else{const n=Math.max(-1,Math.min(1,ent.d/(maxTV*.5)));ctx.fillStyle=n>0?`rgba(38,166,154,${.12+n*.5})`:`rgba(239,83,80,${.12+Math.abs(n)*.5})`;ctx.fillRect(x-halfW,y-cH2/2+1,halfW*2,cH2-2);}
+        }else if(FP.mode==='delta'){const n=Math.max(-1,Math.min(1,ent.d/(maxTV*.6))),bW2=Math.round(Math.abs(n)*halfW*1.8);ctx.fillStyle=n>0?'rgba(38,166,154,.6)':'rgba(239,83,80,.6)';n>=0?ctx.fillRect(x,y-cH2/2+1,bW2,cH2-2):ctx.fillRect(x-bW2,y-cH2/2+1,bW2,cH2-2);}
+        else{ctx.fillStyle='rgba(25,118,210,.35)';ctx.fillRect(x-Math.floor(Math.round((tv/maxTV)*halfW*1.8)/2),y-cH2/2+1,Math.round((tv/maxTV)*halfW*1.8),cH2-2);}
+        if(isPOC){ctx.strokeStyle='rgba(249,168,37,.8)';ctx.lineWidth=1;ctx.strokeRect(x-halfW,y-cH2/2+1,halfW*2,cH2-2);}
+        if((iA||iB)&&FP.imb){ctx.strokeStyle='rgba(249,168,37,.85)';ctx.lineWidth=1;ctx.strokeRect(x-halfW+1,y-cH2/2+2,halfW*2-2,cH2-4);}
+        if(FP.diag&&FP.imb&&li4>0){const pe=c.fp[levels[li4-1].toFixed(2)];if(pe){const pIA=pe.b>0&&pe.a>=pe.b*FP.ratio,pIB=pe.a>0&&pe.b>=pe.a*FP.ratio;if((iA&&pIB)||(iB&&pIA)){const py2=py(levels[li4-1]+TICK/2);ctx.strokeStyle='rgba(249,168,37,.4)';ctx.lineWidth=1;ctx.setLineDash([2,2]);ctx.beginPath();ctx.moveTo(x-halfW,y-cH2/2);ctx.lineTo(x+halfW,py2+cH2/2);ctx.stroke();ctx.setLineDash([]);}}}
+        if(cw>=22){const fs=Math.max(6,Math.min(9,cH2-1));ctx.font=`${fs}px JetBrains Mono,monospace`;if(FP.mode==='bidask'){ctx.textAlign='right';ctx.fillStyle=iB?'#4cffb8':C.fpTxt;ctx.fillText(ent.b>9999?(ent.b/1000).toFixed(1)+'k':ent.b,x-2,y+fs/2-1);ctx.textAlign='left';ctx.fillStyle=iA?'#ff6b6b':C.fpTxt;ctx.fillText(ent.a>9999?(ent.a/1000).toFixed(1)+'k':ent.a,x+2,y+fs/2-1);}else if(FP.mode==='delta'){ctx.textAlign='center';ctx.fillStyle=ent.d>=0?'rgba(38,166,154,.9)':'rgba(239,83,80,.9)';ctx.fillText((ent.d>=0?'+':'')+ent.d,x,y+fs/2-1);}else{ctx.textAlign='center';ctx.fillStyle='rgba(150,170,200,.75)';ctx.fillText(tv>9999?(tv/1000).toFixed(1)+'k':tv,x,y+fs/2-1);}}
       });
-    }
-
-    price = close;
+    });
   }
 
-  return {candles, tapes};
-}
+  // Candles
+  vis.forEach((c,vi)=>{
+    const x=bx(li+vi),bull=c.isBull,isH=ST.hoverBar===(li+vi);
+    if(ST.showDelta&&cw>=4){ctx.fillStyle=bull?C.bullD:C.bearD;const bt2=py(Math.max(c.open,c.close)),bb2=py(Math.min(c.open,c.close));ctx.fillRect(x-Math.floor(cw/2)+1,bt2,cw-2,Math.max(1,bb2-bt2));}
+    ctx.strokeStyle=bull?C.bullW:C.bearW;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,py(c.high));ctx.lineTo(x,py(c.low));ctx.stroke();
+    const bt2=py(Math.max(c.open,c.close)),bb2=py(Math.min(c.open,c.close)),bh2=Math.max(1,bb2-bt2),bw2=Math.max(1,cw-(cw>6?2:0));
+    ctx.fillStyle=isH?(bull?'#4cffb8':'#ff6b6b'):(bull?C.bull:C.bear);
+    ctx.fillRect(x-Math.floor(bw2/2),bt2,bw2,bh2);
+    if(cw>=32&&ST.showDelta){ctx.fillStyle='rgba(0,0,0,.7)';ctx.font='7px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText((c.delta>=0?'+':'')+c.delta.toLocaleString(),x,bt2+bh2/2+3);}
+  });
 
-// ═══════════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════════
-let STATE = {
-  tf: 5,
-  data: null,
-  // viewport
-  candleW: 8,    // pixels per candle
-  offset: 0,     // pan offset in candles from right
-  // flags
-  showDelta: true,
-  showVP: true,
-  // hover
-  hoverBar: -1,
-  // drag
-  dragging: false,
-  dragStartX: 0,
-  dragStartOffset: 0,
-};
+  // Volume strip
+  const maxVol=Math.max(...vis.map(c=>c.vol),1);
+  vis.forEach((c,vi)=>{const x=bx(li+vi),bh2=Math.round(c.vol/maxVol*(vH-4));ctx.fillStyle=c.isBull?'rgba(38,166,154,.18)':'rgba(239,83,80,.18)';ctx.fillRect(x-Math.floor(cw/2)+1,cH+vH-bh2-2,Math.max(1,cw-2),bh2);});
+  ctx.fillStyle=C.textDim;ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText('VOL',4,cH+8);
 
-// ═══════════════════════════════════════════════════════════
-// CANVAS SETUP
-// ═══════════════════════════════════════════════════════════
-const wrap = document.getElementById('chart-wrap');
-const canvas = document.getElementById('chartCanvas');
-const ctx = canvas.getContext('2d');
-
-function resize(){
-  canvas.width  = wrap.offsetWidth;
-  canvas.height = wrap.offsetHeight;
-  draw();
-}
-
-// ═══════════════════════════════════════════════════════════
-// COLORS
-// ═══════════════════════════════════════════════════════════
-const C = {
-  bg:      '#030405',
-  grid:    'rgba(17,21,32,.9)',
-  border:  '#111520',
-  text:    '#9aa3b5',
-  textDim: '#2e3545',
-  bull:    '#00e676',
-  bear:    '#ff1744',
-  bullBody:'rgba(0,230,118,.75)',
-  bearBody:'rgba(255,23,68,.75)',
-  bullWick:'rgba(0,230,118,.6)',
-  bearWick:'rgba(255,23,68,.6)',
-  bullDelta:'rgba(0,230,118,.18)',
-  bearDelta:'rgba(255,23,68,.18)',
-  curPrice:'#448aff',
-  vwap:    '#00e5ff',
-  poc:     '#ffd600',
-  va:      'rgba(68,138,255,.05)',
-  volBar:  'rgba(80,100,140,.3)',
-  volBarH: 'rgba(80,120,200,.5)',
-  crossH:  'rgba(58,66,85,.7)',
-  eventAbs:'rgba(0,229,255,.12)',
-  eventStop:'rgba(204,68,255,.12)',
-  eventSpike:'rgba(255,136,0,.12)',
-};
-
-// ═══════════════════════════════════════════════════════════
-// DRAWING
-// ═══════════════════════════════════════════════════════════
-const PRICE_AXIS_W = 68;
-const TIME_AXIS_H  = 22;
-const DELTA_H_RATIO = 0.18;
-const VOL_H_RATIO   = 0.12;
-
-function draw(){
-  if(!STATE.data) return;
-  const {candles, tapes} = STATE.data;
-  const W = canvas.width;
-  const H = canvas.height;
-  const cw = STATE.candleW;
-
-  // Areas
-  const chartW = W - PRICE_AXIS_W;
-  const deltaH = STATE.showDelta ? Math.floor(H * DELTA_H_RATIO) : 0;
-  const volH   = Math.floor(H * VOL_H_RATIO);
-  const chartH = H - TIME_AXIS_H - deltaH - volH;
-
-  // Visible candles
-  const visCount = Math.ceil(chartW / cw) + 2;
-  const rightIdx = candles.length - 1 - Math.floor(STATE.offset);
-  const leftIdx  = Math.max(0, rightIdx - visCount + 1);
-  const visBars  = candles.slice(Math.max(0, leftIdx), rightIdx + 1);
-
-  if(visBars.length === 0) return;
-
-  // Price range
-  let pMin = Infinity, pMax = -Infinity;
-  visBars.forEach(c => { pMin = Math.min(pMin, c.low); pMax = Math.max(pMax, c.high); });
-  const pPad = (pMax - pMin) * 0.1 || 5;
-  const pLow  = pMin - pPad;
-  const pHigh = pMax + pPad;
-  const pSpan = pHigh - pLow;
-
-  const py = p => Math.round(chartH - ((p - pLow) / pSpan) * chartH);
-  const barX = (idx) => {
-    const fromRight = (rightIdx - idx);
-    return Math.round(chartW - fromRight * cw - cw * 0.5);
-  };
-
-  // Clear
-  ctx.fillStyle = C.bg;
-  ctx.fillRect(0, 0, W, H);
-
-  // ── Grid ──────────────────────────────────────────────────
-  ctx.strokeStyle = C.grid;
-  ctx.lineWidth = 1;
-  const gridSteps = 6;
-  for(let i = 0; i <= gridSteps; i++){
-    const y = Math.round(chartH * i / gridSteps) + 0.5;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(chartW, y); ctx.stroke();
-    const price = pHigh - (pSpan * i / gridSteps);
-    ctx.fillStyle = C.textDim;
-    ctx.font = '9px JetBrains Mono, monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(price.toFixed(2), W - 4, y - 2);
+  // Delta histogram
+  if(ST.showDelta&&dH>0){
+    const dTop=cH+vH;ctx.fillStyle=C.bg;ctx.fillRect(0,dTop,cW,dH);ctx.strokeStyle='rgba(42,46,57,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,dTop+.5);ctx.lineTo(cW,dTop+.5);ctx.stroke();
+    const maxD=Math.max(...vis.map(c=>Math.abs(c.delta)),1),mid=dTop+Math.floor(dH/2);
+    ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(0,mid+.5);ctx.lineTo(cW,mid+.5);ctx.stroke();
+    vis.forEach((c,vi)=>{const x=bx(li+vi),bw2=Math.max(1,cw-2),bh2=Math.round(Math.abs(c.delta)/maxD*(dH/2-4));ctx.fillStyle=c.delta>=0?'rgba(38,166,154,.5)':'rgba(239,83,80,.5)';ctx.fillRect(x-Math.floor(bw2/2),c.delta>=0?mid-bh2:mid,bw2,bh2);});
+    ctx.fillStyle=C.textDim;ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText('DELTA',4,dTop+9);
   }
 
-  // Vertical grid (time)
-  const timeStep = Math.max(1, Math.floor(60 / STATE.tf));
-  visBars.forEach((c, vi) => {
-    if(c.i % timeStep === 0){
-      const x = barX(Math.max(0, leftIdx) + vi) + 0.5;
-      ctx.strokeStyle = C.grid;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, chartH); ctx.stroke();
-    }
-  });
+  // Time axis
+  const tTop=H-TAH;ctx.fillStyle=C.bg;ctx.fillRect(0,tTop,W,TAH);ctx.strokeStyle='rgba(42,46,57,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,tTop+.5);ctx.lineTo(W,tTop+.5);ctx.stroke();
+  vis.forEach((c,vi)=>{if(c.i%tStep===0){const x=bx(li+vi),h2=Math.floor(c.tmin/60),m=c.tmin%60;ctx.fillStyle=C.textDim;ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(`${h2}:${(''+m).padStart(2,'0')}`,x,tTop+14);}});
 
-  // ── VWAP ──────────────────────────────────────────────────
-  ctx.strokeStyle = C.vwap;
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  let vwapStarted = false;
-  visBars.forEach((c, vi) => {
-    const x = barX(Math.max(0, leftIdx) + vi);
-    const y = py(c.vwap);
-    if(!vwapStarted){ ctx.moveTo(x, y); vwapStarted = true; }
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
+  // ── DRAWINGS ──
+  drawAllDrawings(py,bx,cH,cW);
+  drawTradeLines(py,cH,cW);
 
-  // ── Volume Profile ─────────────────────────────────────────
-  if(STATE.showVP){
-    const vpMap = {};
-    visBars.forEach(c => {
-      const steps = Math.round((c.high - c.low) / TICK);
-      for(let s = 0; s <= steps; s++){
-        const p = snap(c.low + s * TICK).toFixed(2);
-        vpMap[p] = (vpMap[p] || 0) + Math.floor(c.vol / Math.max(steps,1));
+  // Current price line
+  const last=cc[cc.length-1];
+  if(last){
+    const cpY=py(last.close);
+    ctx.strokeStyle='rgba(25,118,210,.6)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(0,cpY);ctx.lineTo(cW,cpY);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=last.isBull?'rgba(38,166,154,.9)':'rgba(239,83,80,.9)';ctx.fillRect(cW,cpY-9,PAW,18);
+    ctx.fillStyle='#fff';ctx.font='bold 10px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(last.close.toFixed(2),cW+PAW/2,cpY+3.5);
+    const chg=last.close-cc[0].open,pct=(chg/cc[0].open*100).toFixed(2);
+    const pd=document.getElementById('priceDisp');pd.textContent=last.close.toFixed(2);pd.className='r1-price '+(chg>0?'up':chg<0?'dn':'flat');
+    const cd=document.getElementById('chgDisp');cd.textContent=(chg>=0?'+':'')+chg.toFixed(2)+' ('+(chg>=0?'+':'')+pct+'%)';cd.style.color=chg>0?'var(--bull)':chg<0?'var(--bear)':'var(--dim)';
+  }
+  // VWAP label
+  if(vis.length){const lv=vis[vis.length-1];ctx.fillStyle=C.vwap;ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='left';ctx.fillText('VWAP',cW+2,py(lv.vwap)-2);}
+
+  // Replay cursor
+  if(RP.on){const rpIdx=Math.min(RP.bar,cc.length-1);const rx=bx(rpIdx);document.getElementById('rp-cursor').style.cssText=`display:block;left:${rx}px;top:20px;bottom:20px`;}
+
+  // Legend update from hoverBar
+  if(ST.hoverBar>=0&&ST.hoverBar<cc.length){
+    const hb=cc[ST.hoverBar];
+    document.getElementById('leg-o').textContent=hb.open.toFixed(2);
+    document.getElementById('leg-h').textContent=hb.high.toFixed(2);
+    document.getElementById('leg-l').textContent=hb.low.toFixed(2);
+    const lc=document.getElementById('leg-c');lc.textContent=hb.close.toFixed(2);lc.style.color=hb.isBull?'var(--bull)':'var(--bear)';
+    document.getElementById('leg-v').textContent=(hb.vol/1000).toFixed(0)+'K';
+    const ld=document.getElementById('leg-d');ld.textContent=(hb.delta>=0?'+':'')+hb.delta.toLocaleString();ld.style.color=hb.delta>=0?'var(--bull)':'var(--bear)';
+    document.getElementById('sb-hover').textContent=`O:${hb.open.toFixed(2)} H:${hb.high.toFixed(2)} L:${hb.low.toFixed(2)} C:${hb.close.toFixed(2)} V:${(hb.vol/1000).toFixed(1)}K Δ:${hb.delta>=0?'+':''}${hb.delta}`;
+  }
+  document.getElementById('sb-bars').textContent=` ${RP.on?RP.bar+1+'/'+ST.data.candles.length:cc.length}`;
+  document.getElementById('sb-zoom').textContent=` ${Math.round(ST.cw/6*100)}%`;
+}
+
+// ─── DRAWING TOOLS ────────────────────────────────────────────────────────────
+function setDraw(tool,el){
+  DW.tool=tool;DW.active=null;
+  document.querySelectorAll('.dt,.lb').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on');
+  canvas.style.cursor=tool==='none'?'default':'crosshair';
+}
+function deleteLastDrawing(){if(DW.drawings.length){DW.drawings.pop();drawChart();}}
+function clearAllDrawings(){DW.drawings=[];drawChart();}
+
+function drawAllDrawings(py,bx,cH,cW){
+  const all=[...DW.drawings,...(DW.active?[DW.active]:[])];
+  all.forEach(d=>{
+    const col=d.color||C.DRAW[0];
+    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.globalAlpha=1;
+    if(d.type==='hline'){
+      const y=py(d.p1);
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cW,y);ctx.stroke();
+      ctx.font='bold 9px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText(d.p1.toFixed(2),cW-2,y-3);
+    } else if(d.type==='trend'||d.type==='ray'){
+      const x1=bx(d.bi1),y1=py(d.p1),x2=bx(d.bi2),y2=py(d.p2);
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      if(d.type==='ray'&&x2!==x1){
+        const slope=(y2-y1)/(x2-x1),yEnd=y1+slope*(cW-x1);
+        ctx.globalAlpha=.35;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(cW,yEnd);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
       }
-    });
-    const vpVals = Object.values(vpMap);
-    const maxVP = Math.max(...vpVals, 1);
-    let pocPrice = parseFloat(Object.keys(vpMap)[0]);
-    let pocVol = 0;
-    Object.keys(vpMap).forEach(k => {
-      if(vpMap[k] > pocVol){ pocVol = vpMap[k]; pocPrice = parseFloat(k); }
-    });
-
-    // Value area
-    const totalVol = vpVals.reduce((a,b) => a+b, 0);
-    const target = totalVol * 0.7;
-    const sortedPrices = Object.keys(vpMap).map(Number).sort((a,b)=>a-b);
-    let vaLow = pocPrice, vaHigh = pocPrice;
-    let vaVol = pocVol;
-    let loI = sortedPrices.indexOf(pocPrice);
-    let hiI = loI;
-    while(vaVol < target && (loI > 0 || hiI < sortedPrices.length-1)){
-      const addLo = loI > 0 ? (vpMap[sortedPrices[loI-1].toFixed(2)]||0) : 0;
-      const addHi = hiI < sortedPrices.length-1 ? (vpMap[sortedPrices[hiI+1].toFixed(2)]||0) : 0;
-      if(addLo >= addHi && loI > 0){ loI--; vaLow=sortedPrices[loI]; vaVol+=addLo; }
-      else if(hiI < sortedPrices.length-1){ hiI++; vaHigh=sortedPrices[hiI]; vaVol+=addHi; }
-      else break;
-    }
-
-    // Draw VA background
-    ctx.fillStyle = C.va;
-    ctx.fillRect(0, py(vaHigh), chartW, py(vaLow) - py(vaHigh));
-
-    // Draw VP bars
-    const vpW = 55;
-    Object.keys(vpMap).forEach(k => {
-      const p = parseFloat(k);
-      const v = vpMap[k];
-      const isPOC = Math.abs(p - pocPrice) < TICK / 2;
-      const isVA  = p >= vaLow && p <= vaHigh;
-      const bw = Math.round((v / maxVP) * vpW);
-      const yy = py(p);
-      ctx.fillStyle = isPOC ? C.poc : isVA ? 'rgba(68,138,255,.25)' : 'rgba(80,100,140,.18)';
-      ctx.fillRect(chartW - vpW - PRICE_AXIS_W + 2, yy - 1, bw, 3);
-    });
-
-    // POC line
-    const pocY = py(pocPrice);
-    ctx.strokeStyle = C.poc;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(0, pocY); ctx.lineTo(chartW - vpW - PRICE_AXIS_W, pocY); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = C.poc;
-    ctx.font = '8px JetBrains Mono, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('POC', 4, pocY - 2);
-  }
-
-  // ── Event backgrounds ──────────────────────────────────────
-  visBars.forEach((c, vi) => {
-    if(!c.isEvent) return;
-    const x = barX(Math.max(0, leftIdx) + vi);
-    const colMap = {absorption: C.eventAbs, stop_hunt: C.eventStop, spike: C.eventSpike, exhaustion: 'rgba(255,214,0,.08)'};
-    ctx.fillStyle = colMap[c.eventType] || 'transparent';
-    ctx.fillRect(x - cw/2, 0, cw, chartH);
-  });
-
-  // ── Candles ────────────────────────────────────────────────
-  visBars.forEach((c, vi) => {
-    const x   = barX(Math.max(0, leftIdx) + vi);
-    const isHov = STATE.hoverBar === (Math.max(0, leftIdx) + vi);
-    const bull  = c.isBull;
-
-    // Delta background
-    if(STATE.showDelta && cw >= 4){
-      ctx.fillStyle = bull ? C.bullDelta : C.bearDelta;
-      const bodyTop = py(Math.max(c.open, c.close));
-      const bodyBot = py(Math.min(c.open, c.close));
-      ctx.fillRect(x - Math.floor(cw/2)+1, bodyTop, cw-2, Math.max(1, bodyBot - bodyTop));
-    }
-
-    // Wick
-    ctx.strokeStyle = bull ? C.bullWick : C.bearWick;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, py(c.high));
-    ctx.lineTo(x, py(c.low));
-    ctx.stroke();
-
-    // Body
-    const bodyTop = py(Math.max(c.open, c.close));
-    const bodyBot = py(Math.min(c.open, c.close));
-    const bodyH   = Math.max(1, bodyBot - bodyTop);
-    const bw      = Math.max(1, cw - (cw > 6 ? 2 : 0));
-    ctx.fillStyle = bull ? C.bullBody : C.bearBody;
-    if(isHov){
-      ctx.fillStyle = bull ? '#00ff88' : '#ff4466';
-    }
-    ctx.fillRect(x - Math.floor(bw/2), bodyTop, bw, bodyH);
-
-    // Delta value inside candle (if wide enough)
-    if(cw >= 30 && STATE.showDelta){
-      ctx.fillStyle = 'rgba(0,0,0,.7)';
-      ctx.font = '7px JetBrains Mono, monospace';
-      ctx.textAlign = 'center';
-      const dStr = (c.delta >= 0 ? '+' : '') + c.delta.toLocaleString();
-      ctx.fillText(dStr, x, bodyTop + bodyH/2 + 3);
+    } else if(d.type==='rect'){
+      const x1=bx(d.bi1),y1=py(d.p1),x2=bx(d.bi2),y2=py(d.p2);
+      ctx.globalAlpha=.1;ctx.fillRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
+      ctx.globalAlpha=1;ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
+    } else if(d.type==='text'){
+      const x=bx(d.bi1),y=py(d.p1);
+      ctx.font='bold 11px JetBrains Mono,monospace';ctx.textAlign='left';
+      const tw=ctx.measureText(d.label).width;
+      ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-2,y-12,tw+6,15);
+      ctx.fillStyle=col;ctx.fillText(d.label,x,y);
     }
   });
+}
 
-  // ── Volume bars (bottom strip) ─────────────────────────────
-  const volAreaTop = chartH;
-  const volAreaH   = volH;
-  const maxBarVol  = Math.max(...visBars.map(c => c.vol), 1);
-  visBars.forEach((c, vi) => {
-    const x   = barX(Math.max(0, leftIdx) + vi);
-    const bh  = Math.round((c.vol / maxBarVol) * (volAreaH - 4));
-    const bw  = Math.max(1, cw - 2);
-    ctx.fillStyle = c.isBull ? 'rgba(0,230,118,.25)' : 'rgba(255,23,68,.25)';
-    ctx.fillRect(x - Math.floor(bw/2), volAreaTop + volAreaH - bh - 2, bw, bh);
-  });
+// ─── MOUSE EVENTS — single window-level handler ───────────────────────────────
+let isDragging=false,dragX=0,dragOff=0;
+let isDrawing=false;
 
-  // Vol axis label
-  ctx.fillStyle = C.textDim;
-  ctx.font = '8px JetBrains Mono, monospace';
-  ctx.textAlign = 'left';
-  ctx.fillText('VOLUME', 4, volAreaTop + 10);
-
-  // ── Delta histogram ────────────────────────────────────────
-  if(STATE.showDelta && deltaH > 0){
-    const deltaAreaTop = chartH + volH;
-    ctx.fillStyle = '#07090f';
-    ctx.fillRect(0, deltaAreaTop, chartW, deltaH);
-    ctx.strokeStyle = C.border;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(0, deltaAreaTop + 0.5); ctx.lineTo(chartW, deltaAreaTop + 0.5); ctx.stroke();
-
-    const maxDelta = Math.max(...visBars.map(c => Math.abs(c.delta)), 1);
-    const midY = deltaAreaTop + Math.floor(deltaH / 2);
-
-    // Zero line
-    ctx.strokeStyle = C.grid;
-    ctx.beginPath(); ctx.moveTo(0, midY + 0.5); ctx.lineTo(chartW, midY + 0.5); ctx.stroke();
-
-    visBars.forEach((c, vi) => {
-      const x  = barX(Math.max(0, leftIdx) + vi);
-      const bw = Math.max(1, cw - 2);
-      const bh = Math.round((Math.abs(c.delta) / maxDelta) * (deltaH/2 - 4));
-      if(c.delta >= 0){
-        ctx.fillStyle = 'rgba(0,230,118,.55)';
-        ctx.fillRect(x - Math.floor(bw/2), midY - bh, bw, bh);
-      } else {
-        ctx.fillStyle = 'rgba(255,23,68,.55)';
-        ctx.fillRect(x - Math.floor(bw/2), midY, bw, bh);
-      }
-    });
-
-    ctx.fillStyle = C.textDim;
-    ctx.font = '8px JetBrains Mono, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('DELTA', 4, deltaAreaTop + 10);
+canvas.addEventListener('mousedown',e=>{
+  const{x,y}=canvasXY(e);
+  if(y<0||y>chartH()) return;
+  if(DW.tool==='none'){isDragging=true;dragX=e.clientX;dragOff=ST.offset;return;}
+  if(DW.tool==='text'){
+    const label=prompt('Note:','');
+    if(label) DW.drawings.push({type:'text',p1:yToPrice(y),bi1:xToBarIdx(x),label,color:C.DRAW[DW.ci%C.DRAW.length]});
+    DW.ci++;drawChart();return;
   }
+  isDrawing=true;
+  const p=yToPrice(y),bi=xToBarIdx(x);
+  DW.active={type:DW.tool,p1:p,bi1:bi,p2:p,bi2:bi,color:C.DRAW[DW.ci%C.DRAW.length]};
+});
 
-  // ── Time axis ─────────────────────────────────────────────
-  const timeAreaTop = H - TIME_AXIS_H;
-  ctx.fillStyle = '#07090f';
-  ctx.fillRect(0, timeAreaTop, W, TIME_AXIS_H);
-  ctx.strokeStyle = C.border;
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, timeAreaTop + 0.5); ctx.lineTo(W, timeAreaTop + 0.5); ctx.stroke();
+window.addEventListener('mousemove',e=>{
+  if(isDragging){
+    const dx=e.clientX-dragX;
+    const maxOff=Math.max(0,(ST.data?.candles.length||0)-5);
+    ST.offset=Math.max(0,Math.min(maxOff,dragOff-dx/ST.cw));
+    drawChart();return;
+  }
+  // canvas hover
+  const rect=canvas.getBoundingClientRect();
+  const x=e.clientX-rect.left, y=e.clientY-rect.top;
+  updateCrosshair(x,y);
+  if(isDrawing&&DW.active&&y>=0&&y<=chartH()){
+    DW.active.p2=yToPrice(y);DW.active.bi2=xToBarIdx(x);
+  }
+  drawChart();
+});
 
-  visBars.forEach((c, vi) => {
-    if(c.i % timeStep === 0){
-      const x = barX(Math.max(0, leftIdx) + vi);
-      const h = Math.floor(c.timeMin / 60);
-      const m = c.timeMin % 60;
-      const label = `${h}:${m.toString().padStart(2,'0')}`;
-      ctx.fillStyle = C.textDim;
-      ctx.font = '9px JetBrains Mono, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, x, timeAreaTop + 14);
+window.addEventListener('mouseup',e=>{
+  isDragging=false;
+  if(isDrawing&&DW.active){
+    // Only save if moved more than a few pixels (not just a click)
+    const x1=barIdxToX(DW.active.bi1),x2=barIdxToX(DW.active.bi2);
+    const y1=priceToY(DW.active.p1),y2=priceToY(DW.active.p2);
+    const moved=Math.abs(x2-x1)+Math.abs(y2-y1);
+    if(DW.tool==='hline'||moved>5) DW.drawings.push({...DW.active});
+    DW.active=null;DW.ci=(DW.ci+1)%C.DRAW.length;drawChart();
+  }
+  isDrawing=false;
+});
+
+canvas.addEventListener('mouseleave',()=>{
+  hideCrosshair();ST.hoverBar=-1;drawChart();
+});
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const d=e.deltaY>0?-1:1;const old=ST.cw;
+  ST.cw=Math.max(2,Math.min(80,ST.cw+d*(ST.cw>20?2:1)));
+  if(ST.cw!==old) drawChart();
+},{passive:false});
+
+
+
+// ─── CROSSHAIR ────────────────────────────────────────────────────────────────
+function canvasXY(e){const rect=canvas.getBoundingClientRect();return{x:e.clientX-rect.left,y:e.clientY-rect.top};}
+function updateCrosshair(x,y){
+  const cH2=chartH();
+  const cxEl=document.getElementById('cx'),cyEl=document.getElementById('cy'),cpEl=document.getElementById('cpx'),ctEl=document.getElementById('ctx2');
+  cxEl.style.cssText=`display:block;left:${x}px`;
+  cyEl.style.cssText=`display:block;top:${y+20}px`;// +20 for legend
+  if(y>=0&&y<=cH2){
+    const vis=getVis();
+    if(vis.length){cpEl.style.cssText=`display:block;top:${y+20-9}px`;cpEl.textContent=yToPrice(y).toFixed(2);}
+    ctEl.style.cssText=`display:block;left:${x}px`;
+    const cc=getCC(),ri2=cc.length-1-Math.floor(ST.offset),bi=ri2-Math.floor(((W-PAW)-x)/ST.cw);
+    if(bi>=0&&bi<cc.length){ST.hoverBar=bi;const hb=cc[bi];ctEl.textContent=Math.floor(hb.tmin/60)+':'+(''+(hb.tmin%60)).padStart(2,'0');}
+  } else {cpEl.style.display='none';ctEl.style.display='none';}
+}
+function hideCrosshair(){['cx','cy','cpx','ctx2'].forEach(id=>document.getElementById(id).style.display='none');}
+
+// ─── DOM ─────────────────────────────────────────────────────────────────────
+function renderDOM(){
+  if(!ST.data||!ST.showDOM)return;
+  const cp=lastClose();tickWalls();
+  const g=document.getElementById('domGrid'),ROWS=16,CI=7;
+  if(g.children.length!==ROWS){g.innerHTML='';for(let i=0;i<ROWS;i++){const r=document.createElement('div');r.className='dr';r.innerHTML='<div class="dc bid"></div><div class="dc prc"></div><div class="dc ask"></div>';g.appendChild(r);}}
+  for(let i=0;i<ROWS;i++){
+    const row=g.children[i],price=snap(cp+(CI-i)*TICK),pk=price.toFixed(2);
+    const isCur=i===CI,isAbove=i<CI,wl=ST.walls[pk],isKL=wl&&(wl.b>0||wl.a>0);
+    let bid=0,ask=0;
+    if(isAbove){ask=wl&&wl.a>0?wl.a+ri(-20,20):ri(50,160);}else if(!isCur){bid=wl&&wl.b>0?wl.b+ri(-20,20):ri(60,170);}else{bid=ri(80,200);ask=ri(80,200);}
+    const bp=Math.min(bid/4000*100,100),ap=Math.min(ask/4000*100,100);
+    const wB=isKL&&wl.b>600,wA=isKL&&wl.a>600;
+    let rowCls='dr'+(isCur?' cur':'')+(isKL&&!isAbove&&!isCur?' klb':'')+(isKL&&isAbove?' kla':'')+(wB?' pg':'')+(wA?' pr':'');
+    if(TR.pos){
+      if(TR.pos.sl!=null&&Math.abs(price-TR.pos.sl)<TICK/2)rowCls+=' sl-row';
+      else if(TR.pos.tp!=null&&Math.abs(price-TR.pos.tp)<TICK/2)rowCls+=' tp-row';
+      else if(Math.abs(price-TR.pos.entry)<TICK/2)rowCls+=' entry-row';
     }
-  });
-
-  // ── Current price line ─────────────────────────────────────
-  const lastBar = candles[candles.length - 1];
-  if(lastBar){
-    const cpY = py(lastBar.close);
-    ctx.strokeStyle = C.curPrice;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(0, cpY); ctx.lineTo(chartW, cpY); ctx.stroke();
-    ctx.setLineDash([]);
-    // Price tag
-    ctx.fillStyle = C.curPrice;
-    ctx.fillRect(chartW, cpY - 9, PRICE_AXIS_W, 18);
-    ctx.fillStyle = '#fff';
-    ctx.font = '10px JetBrains Mono, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(lastBar.close.toFixed(2), chartW + PRICE_AXIS_W/2, cpY + 3.5);
-  }
-
-  // ── VWAP label ─────────────────────────────────────────────
-  if(visBars.length > 0){
-    const lastVis = visBars[visBars.length - 1];
-    const vy = py(lastVis.vwap);
-    ctx.fillStyle = C.vwap;
-    ctx.font = '8px JetBrains Mono, monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('VWAP', chartW + 2, vy - 2);
-  }
-
-  // ── Hover crosshair bar highlight ──────────────────────────
-  if(STATE.hoverBar >= 0 && STATE.hoverBar < candles.length){
-    const hb = candles[STATE.hoverBar];
-    updateOHLCV(hb);
-  }
-
-  // Update footer
-  document.getElementById('barCount').textContent = candles.length;
-  document.getElementById('zoomLevel').textContent = Math.round((STATE.candleW / 8) * 100) + '%';
-
-  // Update session stats
-  const allBars = candles;
-  const sHigh = Math.max(...allBars.map(c => c.high));
-  const sLow  = Math.min(...allBars.map(c => c.low));
-  const sTotVol = allBars.reduce((a,b) => a + b.vol, 0);
-  const sCumDelta = allBars[allBars.length-1]?.cumDelta || 0;
-  const sVWAP = allBars[allBars.length-1]?.vwap || 0;
-  document.getElementById('sH').textContent = sHigh.toFixed(2);
-  document.getElementById('sL').textContent = sLow.toFixed(2);
-  document.getElementById('sR').textContent = (sHigh - sLow).toFixed(2);
-  document.getElementById('sV').textContent = (sTotVol/1000).toFixed(0) + 'K';
-  const sdEl = document.getElementById('sD');
-  sdEl.textContent = (sCumDelta >= 0 ? '+' : '') + sCumDelta.toLocaleString();
-  sdEl.style.color = sCumDelta >= 0 ? C.bull : C.bear;
-  document.getElementById('sVW').textContent = sVWAP.toFixed(2);
-
-  // Update price display
-  if(lastBar){
-    const open0 = candles[0].open;
-    const chg = lastBar.close - open0;
-    const chgPct = (chg / open0 * 100).toFixed(2);
-    const pd = document.getElementById('priceDisp');
-    pd.textContent = lastBar.close.toFixed(2);
-    pd.className = 'price-disp ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : 'flat');
-    const cd = document.getElementById('chgDisp');
-    cd.textContent = (chg >= 0 ? '+' : '') + chg.toFixed(2) + ' (' + (chg >= 0 ? '+' : '') + chgPct + '%)';
-    cd.style.color = chg > 0 ? C.bull : chg < 0 ? C.bear : C.textDim;
+    row.className=rowCls;
+    row.onclick=(()=>{const rp=price;return()=>enterFromDOM(rp);})();
+    row.children[0].innerHTML=bid>0?`<div class="dbar bb" style="width:${bp}%"></div>${wB?'<span class="dbadge" style="background:rgba(38,166,154,.15);color:var(--bull)">W</span>':''}<span class="dsz${wB?' wall':''}">${bid}</span>`:'';
+    row.children[1].innerHTML=price.toFixed(2)+(isCur?'◄':'');row.children[1].className='dc prc'+(isCur?' cp blink':'');
+    row.children[2].innerHTML=ask>0?`<div class="dbar ab" style="width:${ap}%"></div>${wA?'<span class="dbadge" style="background:rgba(239,83,80,.15);color:var(--bear)">W</span>':''}<span class="dsz${wA?' wall':''}">${ask}</span>`:'';
   }
 }
 
-function updateOHLCV(bar){
-  if(!bar) return;
-  document.getElementById('oO').textContent = bar.open.toFixed(2);
-  document.getElementById('oH').textContent = bar.high.toFixed(2);
-  document.getElementById('oL').textContent = bar.low.toFixed(2);
-  const oC = document.getElementById('oC');
-  oC.textContent = bar.close.toFixed(2);
-  oC.className = 'ohlcv-val ' + (bar.isBull ? 'up' : 'dn');
-  document.getElementById('oV').textContent = bar.vol.toLocaleString();
-  const oD = document.getElementById('oD');
-  oD.textContent = (bar.delta >= 0 ? '+' : '') + bar.delta.toLocaleString();
-  oD.className = 'ohlcv-val ' + (bar.delta >= 0 ? 'up' : 'dn');
+// ─── TPO ─────────────────────────────────────────────────────────────────────
+function renderTPO(){
+  const panel=document.getElementById('p-tpo'),tc=document.getElementById('tpoCanvas');
+  if(panel.classList.contains('hidden'))return;
+  const tW=panel.offsetWidth-2,tH=panel.offsetHeight-24;
+  if(tW<10||tH<10)return;
+  tc.width=Math.round(tW*DPR);tc.height=Math.round(tH*DPR);tc.style.width=tW+'px';tc.style.height=tH+'px';
+  const tctx=tc.getContext('2d');tctx.setTransform(DPR,0,0,DPR,0,0);
+  tctx.fillStyle=C.bg;tctx.fillRect(0,0,tW,tH);
+  if(!ST.data)return;
+  const cc=ST.data.candles,PERIOD=Math.max(1,Math.floor(30/ST.tf)),LET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const tmap={};let pMin=Infinity,pMax=-Infinity;
+  cc.forEach((c,idx)=>{const per=Math.floor(idx/PERIOD),st2=Math.max(1,Math.round((c.high-c.low)/TICK));for(let s=0;s<=st2;s++){const pk=snap(c.low+s*TICK).toFixed(2);if(!tmap[pk])tmap[pk]=new Set();tmap[pk].add(per);pMin=Math.min(pMin,parseFloat(pk));pMax=Math.max(pMax,parseFloat(pk));}});
+  if(pMin===Infinity)return;
+  const maxP=Math.max(...Object.values(tmap).map(s=>s.size),1),pPad=(pMax-pMin)*.05,pLow=pMin-pPad,pHigh=pMax+pPad,pSpan=pHigh-pLow;
+  const rowH=Math.max(2,Math.floor(tH/(pSpan/TICK))),cellW=Math.max(5,Math.floor((tW-40)/maxP));
+  const py2=p=>Math.floor(tH-((p-pLow)/pSpan)*tH);
+  let pocP=pMin,pocC=0;Object.keys(tmap).forEach(k=>{if(tmap[k].size>pocC){pocC=tmap[k].size;pocP=parseFloat(k);}});
+  const totT=Object.values(tmap).reduce((a,b)=>a+b.size,0),sp3=Object.keys(tmap).map(Number).sort((a,b)=>a-b);
+  let vaL=pocP,vaH=pocP,vaV3=(tmap[pocP.toFixed(2)]||new Set()).size,li5=sp3.indexOf(pocP),hi5=li5;
+  while(vaV3<totT*.7&&(li5>0||hi5<sp3.length-1)){const al=li5>0?(tmap[sp3[li5-1].toFixed(2)]||new Set()).size:0,ah=hi5<sp3.length-1?(tmap[sp3[hi5+1].toFixed(2)]||new Set()).size:0;if(al>=ah&&li5>0){li5--;vaL=sp3[li5];vaV3+=al;}else if(hi5<sp3.length-1){hi5++;vaH=sp3[hi5];vaV3+=ah;}else break;}
+  tctx.fillStyle='rgba(25,118,210,.06)';tctx.fillRect(36,py2(vaH),tW-36,py2(vaL)-py2(vaH));
+  Object.keys(tmap).forEach(k=>{const p=parseFloat(k),periods=Array.from(tmap[k]).sort((a,b)=>a-b),y=py2(p),isPOC=Math.abs(p-pocP)<TICK/2;periods.forEach((per,pi)=>{const hue=(per*37)%360;tctx.fillStyle=isPOC?`hsl(${hue},100%,72%)`:`hsla(${hue},60%,58%,.72)`;tctx.font=`${Math.max(6,rowH)}px JetBrains Mono,monospace`;tctx.textAlign='left';tctx.fillText(LET[per%LET.length],40+pi*cellW,y+rowH*.8);});});
+  const pocY=py2(pocP);tctx.strokeStyle=C.poc;tctx.lineWidth=1;tctx.setLineDash([3,3]);tctx.beginPath();tctx.moveTo(36,pocY);tctx.lineTo(tW,pocY);tctx.stroke();tctx.setLineDash([]);
+  for(let i=0;i<=5;i++){const p2=pHigh-(pSpan*i/5),y=Math.round(py2(p2))+.5;tctx.strokeStyle='rgba(42,46,57,.8)';tctx.lineWidth=1;tctx.beginPath();tctx.moveTo(0,y);tctx.lineTo(36,y);tctx.stroke();tctx.fillStyle='#434651';tctx.font='8px JetBrains Mono,monospace';tctx.textAlign='right';tctx.fillText(p2.toFixed(0),34,y-1);}
 }
 
-// ═══════════════════════════════════════════════════════════
-// TAPE
-// ═══════════════════════════════════════════════════════════
+// ─── TAPE ─────────────────────────────────────────────────────────────────────
 function renderTape(){
-  if(!STATE.data) return;
-  const tape = STATE.data.tapes.slice(-20).reverse();
-  const body = document.getElementById('tape-mini');
-  body.innerHTML = tape.map(t => {
-    const isBuy = t.side === 'buy';
-    const isBig = t.size > 1000;
-    return `<div class="tm-row ${t.isKey ? 'tm-key' : ''}">
-      <span class="${isBuy ? 'tm-buy' : 'tm-sell'}${isBig ? ' tm-big' : ''}">${t.size.toLocaleString()}</span>
-      <span class="${isBuy ? 'tm-buy' : 'tm-sell'}">${isBuy ? 'B' : 'S'}</span>
-      <span class="tm-note">${t.note || ''}</span>
-    </div>`;
-  }).join('');
+  if(!ST.data||!ST.showTape)return;
+  const panel=document.getElementById('p-tape');if(panel.classList.contains('hidden'))return;
+  const body=document.getElementById('tapeBody');
+  const tapes=RP.on?ST.data.tapes.filter(t=>t.bi<=RP.bar).slice(-24).reverse():ST.data.tapes.slice(-24).reverse();
+  const maxR=Math.max(Math.floor((panel.offsetHeight-24)/21),6);
+  body.innerHTML=tapes.slice(0,maxR).map((t,i)=>{const isBuy=t.side==='buy',isBig=t.sz>1000;return`<div class="tp ${isBuy?'buy':'sell'}${isBig?' big':''}${t.key?' key':''}${i>=maxR-5?' old':''}${i===0?' fn':''}"><span>${t.sz.toLocaleString()}</span><span style="font-size:7px;font-weight:800">${isBuy?'B':'S'}</span><span class="tpn">${t.note||''}</span></div>`;}).join('');
 }
 
-// ═══════════════════════════════════════════════════════════
-// EVENTS
-// ═══════════════════════════════════════════════════════════
-const chartWrap = document.getElementById('chart-wrap');
-const cxEl = document.getElementById('crosshair-x');
-const cyEl = document.getElementById('crosshair-y');
-const cpEl = document.getElementById('crosshair-price');
-const ctEl = document.getElementById('crosshair-time');
+// ─── REPLAY ───────────────────────────────────────────────────────────────────
+function startReplay(){
+  if(!ST.data)return;
+  RP.on=true;RP.playing=false;RP.bar=Math.min(20,ST.data.candles.length-1);RP.speed=1;
+  document.getElementById('rp-controls').classList.add('show');
+  document.getElementById('rp-badge').classList.add('show');
+  document.getElementById('btn-replay').style.display='none';
+  ST.offset=0;updateRPTime();drawChart();renderDOM();
+}
+function stopReplay(){
+  RP.on=false;RP.playing=false;if(RP.raf){cancelAnimationFrame(RP.raf);RP.raf=null;}
+  document.getElementById('rp-controls').classList.remove('show');
+  document.getElementById('rp-badge').classList.remove('show');
+  document.getElementById('btn-replay').style.display='';
+  document.getElementById('rc-play').textContent='▶';document.getElementById('rc-play').classList.remove('active');
+  document.getElementById('rp-cursor').style.display='none';
+  drawChart();renderDOM();
+}
+function togglePlay(){
+  if(!RP.on)return;RP.playing=!RP.playing;
+  const btn=document.getElementById('rc-play');
+  if(RP.playing){btn.textContent='⏸';btn.classList.add('active');RP.last=performance.now();rpLoop();}
+  else{btn.textContent='▶';btn.classList.remove('active');if(RP.raf){cancelAnimationFrame(RP.raf);RP.raf=null;}}
+}
+function rpLoop(){
+  if(!RP.playing||!RP.on)return;
+  const now=performance.now(),ms=Math.max(30,(ST.tf*60*1000)/Math.pow(RP.speed,1.4));
+  if(now-RP.last>=ms){RP.last=now;RP.bar=Math.min(RP.bar+1,ST.data.candles.length-1);ST.offset=0;updateRPTime();drawChart();renderDOM();if(ST.showTape)renderTape();if(RP.bar>=ST.data.candles.length-1){togglePlay();return;}}
+  RP.raf=requestAnimationFrame(rpLoop);
+}
+function replayStep(n){if(!RP.on)return;RP.bar=Math.max(0,Math.min(ST.data.candles.length-1,RP.bar+n));ST.offset=0;updateRPTime();drawChart();renderDOM();}
+function setSpd(s,el){RP.speed=s;document.querySelectorAll('.spd').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function updateRPTime(){if(!ST.data||!RP.on)return;const c=ST.data.candles[Math.min(RP.bar,ST.data.candles.length-1)];if(c)document.getElementById('rp-t').textContent=Math.floor(c.tmin/60)+':'+(''+(c.tmin%60)).padStart(2,'0');}
 
-chartWrap.addEventListener('mousemove', e => {
-  const rect = chartWrap.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
+// ─── CONTROLS ────────────────────────────────────────────────────────────────
+function setTF(tf,el){
+  ST.tf=tf;ST.data=genSession(tf);ST.offset=0;ST.walls=genWalls(lastClose());
+  if(RP.on)stopReplay();
+  document.querySelectorAll('.tf').forEach(b=>b.classList.remove('on'));el.classList.add('on');
+  document.getElementById('leg-tf').textContent=tf+'m';
+  renderTape();renderDOM();renderTPO();drawChart();
+}
+function tog(id,el){
+  el.classList.toggle('on');const on=el.classList.contains('on');
+  const map={dom:'p-dom',tpo:'p-tpo',tape:'p-tape'};
+  if(map[id]){document.getElementById(map[id]).classList.toggle('hidden',!on);ST['show'+id.charAt(0).toUpperCase()+id.slice(1)]=on;if(on&&id==='tpo')setTimeout(renderTPO,50);if(on&&id==='tape')setTimeout(renderTape,50);}
+  else if(id==='delta')ST.showDelta=on;
+  else if(id==='vp')ST.showVP=on;
+  else if(id==='fp')ST.showFP=on;
+  setTimeout(()=>{resizeChart();renderTPO();},30);
+}
+function toggleFPP(){const p=document.getElementById('fpp');p.classList.toggle('show');}
+document.addEventListener('click',e=>{const p=document.getElementById('fpp'),b=document.getElementById('fpset-btn');if(!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('show');});
 
-  cxEl.style.display = 'block'; cxEl.style.left = x + 'px';
-  cyEl.style.display = 'block'; cyEl.style.top  = y + 'px';
-  cpEl.style.display = 'block'; cpEl.style.top  = (y - 9) + 'px';
-  ctEl.style.display = 'block'; ctEl.style.left = x + 'px';
 
-  // Price at cursor
-  const chartH = canvas.height - TIME_AXIS_H - (STATE.showDelta ? Math.floor(canvas.height * DELTA_H_RATIO) : 0) - Math.floor(canvas.height * VOL_H_RATIO);
-  if(STATE.data && y < chartH){
-    const candles = STATE.data.candles;
-    const visBars = getVisBars();
-    if(visBars.length > 0){
-      let pMin = Infinity, pMax = -Infinity;
-      visBars.forEach(c => { pMin = Math.min(pMin,c.low); pMax = Math.max(pMax,c.high); });
-      const pPad = (pMax - pMin) * 0.1 || 5;
-      const pLow = pMin - pPad, pHigh = pMax + pPad;
-      const pSpan = pHigh - pLow;
-      const price = pHigh - (y / chartH) * pSpan;
-      cpEl.textContent = price.toFixed(2);
-    }
+// ─── TRADE ENGINE ─────────────────────────────────────────────────────────────
+function adjQty(d){TR.qty=Math.max(1,Math.min(10,TR.qty+d));document.getElementById('qty-val').textContent=TR.qty;}
 
-    // Find hovered bar
-    const chartW = canvas.width - PRICE_AXIS_W;
-    const cw = STATE.candleW;
-    const rightIdx = candles.length - 1 - Math.floor(STATE.offset);
-    const barIdx = rightIdx - Math.floor((chartW - x) / cw);
-    if(barIdx >= 0 && barIdx < candles.length){
-      STATE.hoverBar = barIdx;
-      const hb = candles[barIdx];
-      const h = Math.floor(hb.timeMin / 60);
-      const m = hb.timeMin % 60;
-      ctEl.textContent = h + ':' + m.toString().padStart(2,'0');
-    }
+function enterMkt(dir){
+  if(TR.pos)return;
+  const price=lastClose();
+  const sl=dir==='long'?snap(price-12*TICK):snap(price+12*TICK);
+  const tp=dir==='long'?snap(price+24*TICK):snap(price-24*TICK);
+  TR.pos={dir,entry:price,sl,tp,qty:TR.qty,bar:RP.on?RP.bar:(ST.data.candles.length-1)};
+  updateTradeUI();drawChart();renderDOM();
+  showToast((dir==='long'?'🟢 LONG':'🔴 SHORT')+' x'+TR.qty+' @ '+price.toFixed(2),dir==='long'?'#26a69a':'#ef5350');
+}
+
+function enterFromDOM(price){
+  if(!TR.pos){
+    const cp=lastClose(),dir=price<=cp?'long':'short';
+    const sl=dir==='long'?snap(price-12*TICK):snap(price+12*TICK);
+    const tp=dir==='long'?snap(price+24*TICK):snap(price-24*TICK);
+    TR.pos={dir,entry:snap(price),sl,tp,qty:TR.qty,bar:RP.on?RP.bar:(ST.data.candles.length-1)};
+    showToast((dir==='long'?'🟢 LONG':'🔴 SHORT')+' @ '+snap(price).toFixed(2),dir==='long'?'#26a69a':'#ef5350');
+  } else {
+    const p=snap(price),{dir,entry}=TR.pos;
+    if(dir==='long'){if(p<entry){TR.pos.sl=p;showToast('SL → '+p.toFixed(2),'#ef5350');}else if(p>entry){TR.pos.tp=p;showToast('TP → '+p.toFixed(2),'#26a69a');}}
+    else{if(p>entry){TR.pos.sl=p;showToast('SL → '+p.toFixed(2),'#ef5350');}else if(p<entry){TR.pos.tp=p;showToast('TP → '+p.toFixed(2),'#26a69a');}}
   }
-  draw();
-});
+  updateTradeUI();drawChart();renderDOM();
+}
 
-chartWrap.addEventListener('mouseleave', () => {
-  cxEl.style.display = 'none'; cyEl.style.display = 'none';
-  cpEl.style.display = 'none'; ctEl.style.display = 'none';
-  STATE.hoverBar = -1;
-  draw();
-});
+function adjSL(d){if(!TR.pos)return;TR.pos.sl=snap(TR.pos.sl+d*TICK);updateTradeUI();drawChart();renderDOM();}
+function adjTP(d){if(!TR.pos)return;TR.pos.tp=snap(TR.pos.tp+d*TICK);updateTradeUI();drawChart();renderDOM();}
 
-// Zoom
-chartWrap.addEventListener('wheel', e => {
-  e.preventDefault();
-  const delta = e.deltaY > 0 ? -1 : 1;
-  const old = STATE.candleW;
-  STATE.candleW = Math.max(2, Math.min(80, STATE.candleW + delta * (STATE.candleW > 20 ? 2 : 1)));
-  if(STATE.candleW !== old) draw();
-}, {passive: false});
+function moveBreakeven(){
+  if(!TR.pos)return;
+  TR.pos.sl=TR.pos.entry;
+  updateTradeUI();drawChart();renderDOM();
+  showToast('⚡ Breakeven set @ '+TR.pos.entry.toFixed(2),'#448aff');
+}
 
-// Pan
-chartWrap.addEventListener('mousedown', e => {
-  STATE.dragging = true;
-  STATE.dragStartX = e.clientX;
-  STATE.dragStartOffset = STATE.offset;
-});
-window.addEventListener('mousemove', e => {
-  if(!STATE.dragging) return;
-  const dx = e.clientX - STATE.dragStartX;
-  const newOffset = STATE.dragStartOffset - dx / STATE.candleW;
-  STATE.offset = Math.max(0, Math.min(STATE.data?.candles.length - 5 || 0, newOffset));
-  draw();
-});
-window.addEventListener('mouseup', () => { STATE.dragging = false; });
+function closePosition(exitPrice){
+  if(!TR.pos)return;
+  const price=exitPrice||lastClose();
+  const{dir,entry,qty}=TR.pos;
+  const ticks=Math.round((dir==='long'?(price-entry):(entry-price))/TICK);
+  const usd=ticks*5*qty;
+  TR.sessionPnl+=usd;TR.trades.push({dir,entry,exit:price,ticks,usd,qty,ts:Date.now()});
+  showToast('CLOSED '+(ticks>=0?'+':'')+ticks+'T  '+(usd>=0?'+$':'−$')+Math.abs(usd).toFixed(0),usd>=0?'#26a69a':'#ef5350');
+  TR.pos=null;updateTradeUI();drawChart();renderDOM();
+}
 
-// Touch
-let lastTouchX = 0, lastPinchDist = 0;
-chartWrap.addEventListener('touchstart', e => {
-  if(e.touches.length === 1) lastTouchX = e.touches[0].clientX;
-  if(e.touches.length === 2){
-    const dx = e.touches[0].clientX - e.touches[1].clientX;
-    const dy = e.touches[0].clientY - e.touches[1].clientY;
-    lastPinchDist = Math.sqrt(dx*dx + dy*dy);
+function calcPnl(){
+  if(!TR.pos)return{ticks:0,usd:0};
+  const p=lastClose(),{dir,entry,qty}=TR.pos;
+  const ticks=Math.round((dir==='long'?(p-entry):(entry-p))/TICK);
+  return{ticks,usd:ticks*5*qty};
+}
+
+function checkSLTP(){
+  if(!TR.pos)return;
+  const p=lastClose(),{dir,sl,tp}=TR.pos;
+  if(sl!=null&&((dir==='long'&&p<=sl)||(dir==='short'&&p>=sl))){closePosition(sl);return;}
+  if(tp!=null&&((dir==='long'&&p>=tp)||(dir==='short'&&p<=tp))){closePosition(tp);}
+}
+
+function updateTradeUI(){
+  const p=TR.pos,has=!!p;
+  const badge=document.getElementById('pos-badge');
+  badge.textContent=has?p.dir.toUpperCase()+' x'+p.qty:'FLAT';
+  badge.className='pos-badge '+(has?(p.dir==='long'?'long':'short'):'flat');
+  document.getElementById('td-entry').textContent=has?p.entry.toFixed(2):'—';
+  document.getElementById('td-sl').textContent=has&&p.sl!=null?p.sl.toFixed(2):'—';
+  document.getElementById('td-tp').textContent=has&&p.tp!=null?p.tp.toFixed(2):'—';
+  if(has){
+    const{ticks,usd}=calcPnl();
+    const tk=document.getElementById('td-ticks');tk.textContent=(ticks>=0?'+':'')+ticks;tk.className='tstat-val '+(ticks>=0?'pos':'neg');
+    const pu=document.getElementById('td-pnl');pu.textContent=(usd>=0?'+$':'−$')+Math.abs(usd).toFixed(0);pu.className='tstat-val '+(usd>=0?'pos':'neg');
+  } else {
+    ['td-ticks','td-pnl'].forEach(id=>{document.getElementById(id).textContent='—';document.getElementById(id).className='tstat-val';});
   }
-}, {passive:true});
-chartWrap.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if(e.touches.length === 1){
-    const dx = e.touches[0].clientX - lastTouchX;
-    lastTouchX = e.touches[0].clientX;
-    STATE.offset = Math.max(0, Math.min(STATE.data?.candles.length - 5 || 0, STATE.offset - dx / STATE.candleW));
-    draw();
-  }
-  if(e.touches.length === 2){
-    const dx = e.touches[0].clientX - e.touches[1].clientX;
-    const dy = e.touches[0].clientY - e.touches[1].clientY;
-    const dist = Math.sqrt(dx*dx + dy*dy);
-    const scale = dist / lastPinchDist;
-    STATE.candleW = Math.max(2, Math.min(80, STATE.candleW * scale));
-    lastPinchDist = dist;
-    draw();
-  }
-}, {passive:false});
-
-// ═══════════════════════════════════════════════════════════
-// CONTROLS
-// ═══════════════════════════════════════════════════════════
-function setTF(tf){
-  STATE.tf = tf;
-  STATE.data = generateNQSession(tf);
-  STATE.offset = 0;
-  document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('status').textContent = `NQ · ${tf}m · SYNTH`;
-  renderTape();
-  draw();
+  const sp=document.getElementById('td-session');
+  sp.textContent=(TR.sessionPnl>=0?'+$':'−$')+Math.abs(TR.sessionPnl).toFixed(0);
+  sp.className='tstat-val '+(TR.sessionPnl>=0?'pos':'neg');
+  ['btn-be','btn-close'].forEach(id=>{const b=document.getElementById(id);b.style.opacity=has?'1':'.35';b.style.cursor=has?'pointer':'not-allowed';});
+  ['btn-long','btn-short'].forEach(id=>{const b=document.getElementById(id);b.style.opacity=has?'.35':'1';b.style.cursor=has?'not-allowed':'pointer';});
 }
 
-function toggleDelta(){
-  STATE.showDelta = !STATE.showDelta;
-  event.target.classList.toggle('active', STATE.showDelta);
-  draw();
-}
-function toggleVP(){
-  STATE.showVP = !STATE.showVP;
-  event.target.classList.toggle('active', STATE.showVP);
-  draw();
+function drawTradeLines(py,cH,cW){
+  if(!TR.pos)return;
+  const{dir,entry,sl,tp}=TR.pos;
+  const drawLine=(price,col,label,dashed)=>{
+    if(price==null)return;
+    const y=py(price);
+    if(y<0||y>cH)return;
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash(dashed?[5,4]:[]);
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cW,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.fillRect(cW,y-9,PAW,18);
+    ctx.fillStyle='#000';ctx.font='bold 9px JetBrains Mono,monospace';ctx.textAlign='center';
+    ctx.fillText(label+' '+price.toFixed(2),cW+PAW/2,y+3.5);
+  };
+  // shade between entry and current price
+  const cp=lastClose(),cpY=py(cp),entY=py(entry);
+  const{usd}=calcPnl();
+  ctx.globalAlpha=.06;ctx.fillStyle=usd>=0?'#26a69a':'#ef5350';
+  ctx.fillRect(0,Math.min(cpY,entY),cW,Math.abs(cpY-entY));ctx.globalAlpha=1;
+  drawLine(entry,'rgba(100,160,255,.9)','ENT',false);
+  drawLine(sl,'rgba(239,83,80,.95)','SL',true);
+  drawLine(tp,'rgba(38,166,154,.95)','TP',true);
 }
 
-function getVisBars(){
-  if(!STATE.data) return [];
-  const candles = STATE.data.candles;
-  const chartW = canvas.width - PRICE_AXIS_W;
-  const cw = STATE.candleW;
-  const visCount = Math.ceil(chartW / cw) + 2;
-  const rightIdx = candles.length - 1 - Math.floor(STATE.offset);
-  const leftIdx = Math.max(0, rightIdx - visCount + 1);
-  return candles.slice(Math.max(0, leftIdx), rightIdx + 1);
+let _toast=null;
+function showToast(msg,col='#d1d4dc'){
+  const t=document.getElementById('trade-toast');
+  t.textContent=msg;t.style.color=col;t.style.borderColor=col;t.style.display='block';
+  if(_toast)clearTimeout(_toast);_toast=setTimeout(()=>{t.style.display='none';},2200);
 }
 
-// ═══════════════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════════════
+// ─── INIT ─────────────────────────────────────────────────────────────────────
 function init(){
-  STATE.data = generateNQSession(STATE.tf);
-  renderTape();
-  resize();
-  // Delta and VP buttons active by default
-  document.querySelectorAll('.tf-btn').forEach(b => {
-    if(b.textContent === 'Δ Delta') b.classList.add('active');
-    if(b.textContent === 'VP') b.classList.add('active');
-  });
+  ST.data=genSession(5);ST.walls=genWalls(lastClose());
+  setInterval(()=>{if(ST.showDOM&&!RP.playing)renderDOM();if(TR.pos)updateTradeUI();},800);
+  setInterval(()=>{if(ST.showTape&&!RP.playing)renderTape();},1200);
+  renderDOM();resizeChart();
 }
-
-window.addEventListener('resize', resize);
+window.addEventListener('resize',()=>{resizeChart();renderTPO();});
 init();
 </script>
 
